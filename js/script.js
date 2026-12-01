@@ -24,6 +24,75 @@ document.addEventListener('DOMContentLoaded', () => {
   const pageMap = new Map(pagePanels.map(p => [p.id, p]));
   const pageLinks = [...document.querySelectorAll('a[href^="#"]')];
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobileMenu = window.matchMedia('(max-width: 1180px)');
+  let menuScrollLock = null;
+
+  function updateMenuRoom() {
+    if (!nav || !nav.classList.contains('open') || !mobileMenu.matches) return;
+    const viewport = window.visualViewport;
+    const bottom = viewport ? viewport.offsetTop + viewport.height : window.innerHeight;
+    const room = Math.max(0, Math.floor(bottom - nav.getBoundingClientRect().top - 12));
+    nav.style.setProperty('--mobile-nav-room', `${room}px`);
+  }
+
+  function lockMenuBackground() {
+    if (menuScrollLock) return;
+    const x = window.scrollX, y = window.scrollY;
+    const body = document.body;
+    const properties = ['position', 'top', 'left', 'width', 'overflow'];
+    const styles = properties.map(name => [name, body.style.getPropertyValue(name), body.style.getPropertyPriority(name)]);
+    const header = nav.closest('.site-header');
+    let placeholder = null;
+    if (header) {
+      // The sticky header becomes fixed while the body is frozen. Keep its
+      // original space so the content behind it does not jump on iOS.
+      placeholder = document.createElement('div');
+      placeholder.setAttribute('aria-hidden', 'true');
+      placeholder.className = 'mobile-menu-placeholder';
+      placeholder.style.height = `${header.getBoundingClientRect().height}px`;
+      header.before(placeholder);
+    }
+    menuScrollLock = {x, y, styles, placeholder};
+    body.style.position = 'fixed';
+    body.style.top = `${-menuScrollLock.y}px`;
+    body.style.left = `${-menuScrollLock.x}px`;
+    body.style.width = '100%';
+    body.style.overflow = 'hidden';
+    document.documentElement.classList.add('mobile-menu-open');
+  }
+
+  function unlockMenuBackground() {
+    if (!menuScrollLock) return;
+    const {x, y, styles, placeholder} = menuScrollLock;
+    menuScrollLock = null;
+    const root = document.documentElement;
+    const behavior = root.style.getPropertyValue('scroll-behavior');
+    const priority = root.style.getPropertyPriority('scroll-behavior');
+    root.style.setProperty('scroll-behavior', 'auto', 'important');
+    root.classList.remove('mobile-menu-open');
+    for (const [name, value, oldPriority] of styles) {
+      if (value) document.body.style.setProperty(name, value, oldPriority);
+      else document.body.style.removeProperty(name);
+    }
+    placeholder?.remove();
+    window.scrollTo(x, y);
+    if (behavior) root.style.setProperty('scroll-behavior', behavior, priority);
+    else root.style.removeProperty('scroll-behavior');
+  }
+
+  function setMenuOpen(open) {
+    if (!menuBtn || !nav) return;
+    const expanded = Boolean(open && mobileMenu.matches);
+    menuBtn.setAttribute('aria-expanded', String(expanded));
+    nav.classList.toggle('open', expanded);
+    if (expanded) {
+      lockMenuBackground();
+      updateMenuRoom();
+    } else {
+      unlockMenuBackground();
+      nav.style.removeProperty('--mobile-nav-room');
+    }
+  }
   const languageLinks = [...document.querySelectorAll('.lang-option[href]')];
   languageLinks.forEach(link => {
     link.addEventListener('click', (event) => {
@@ -45,11 +114,34 @@ document.addEventListener('DOMContentLoaded', () => {
   if (year) year.textContent = new Date().getFullYear();
 
   if (menuBtn && nav) {
+    menuBtn.setAttribute('aria-controls', nav.id);
     menuBtn.addEventListener('click', () => {
-      const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
-      menuBtn.setAttribute('aria-expanded', String(!expanded));
-      nav.classList.toggle('open');
+      setMenuOpen(!nav.classList.contains('open'));
     });
+    nav.addEventListener('click', event => {
+      // Routes and language links also close the menu. A language summary
+      // merely expands its list and must leave the mobile scroll area open.
+      if (event.target.closest('a[href]')) closeMenu();
+    });
+    document.addEventListener('click', event => {
+      if (nav.classList.contains('open') && !nav.contains(event.target) && !menuBtn.contains(event.target)) closeMenu();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && nav.classList.contains('open')) {
+        closeMenu();
+        menuBtn.focus();
+      }
+    });
+    const resizeMenu = () => {
+      if (!mobileMenu.matches) closeMenu();
+      else updateMenuRoom();
+    };
+    window.addEventListener('resize', resizeMenu, {passive: true});
+    window.visualViewport?.addEventListener('resize', updateMenuRoom, {passive: true});
+    window.visualViewport?.addEventListener('scroll', updateMenuRoom, {passive: true});
+    if (mobileMenu.addEventListener) mobileMenu.addEventListener('change', resizeMenu);
+    else mobileMenu.addListener(resizeMenu);
+    window.addEventListener('pageshow', closeMenu);
   }
 
   // Reveal on scroll (kept from original)
@@ -67,9 +159,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentPageId = pagePanels.find(p => p.classList.contains('is-active'))?.id || 'home';
 
   function closeMenu() {
-    if (!menuBtn || !nav) return;
-    menuBtn.setAttribute('aria-expanded', 'false');
-    nav.classList.remove('open');
+    setMenuOpen(false);
   }
 
   function markActiveLink(pageId) {
