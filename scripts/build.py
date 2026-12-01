@@ -124,7 +124,7 @@ def nav_html(lang: dict, page: str, data: dict, languages: list[dict]) -> str:
 <a href="/{code}/tradlinker/"{active('tradlinker')}>TradLinker</a>
 <a href="/{code}/tradcoord/"{active('tradcoord')}>TradCoord</a>
 <a href="/{code}/tradassist/"{active('tradassist')}>TradAssist</a>
-<a href="/dashboard/">{"Configuration" if code == "fr" else "Dashboard"}</a>
+<a href="/dashboard/?lang={code}">{"Configuration" if code == "fr" else "Dashboard"}</a>
 <a href="{plans}">{html.escape(data['nav']['plans'])}</a>
 <a href="{faq}">{html.escape(data['nav']['faq'])}</a>
 <a class="btn btn-ghost btn-sm" href="{add}">{html.escape(data['nav']['add'])}</a>
