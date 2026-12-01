@@ -8,16 +8,17 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="canonical" href="https://tradlinker.com/dashboard/">
   <link rel="icon" href="../image/favicon-32.png">
-  <link rel="stylesheet" href="dashboard.css">
+  <link rel="stylesheet" href="dashboard.css?v=20261201">
   <title>Configuration · TradLinker</title>
   <script src="config.js" defer></script>
   <script src="languages.js" defer></script>
-  <script src="dashboard.js" defer></script>
+  <script src="i18n.js?v=20261201" defer></script>
+  <script src="dashboard.js?v=20261201" defer></script>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="../fr/"><img src="../image/Avatar%20Linker%20rond.webp" alt="" width="38" height="38"><span>Trad<span class="cyan">Linker</span><small>ESPACE DE CONFIGURATION</small></span></a>
-    <nav aria-label="Navigation"><a href="../fr/">Le site</a><a href="https://discord.gg/9tu2DhRFXv" target="_blank" rel="noopener noreferrer">Assistance</a><button id="logout" class="quiet" hidden>Déconnexion</button></nav>
+    <nav aria-label="Navigation"><a id="home-link" href="../fr/">Le site</a><a href="https://discord.gg/9tu2DhRFXv" target="_blank" rel="noopener noreferrer">Assistance</a><select id="ui-language" class="ui-language" aria-label="Langue du panneau" title="Langue du panneau"></select><button id="logout" class="quiet" hidden>Déconnexion</button></nav>
   </header>
   <main>
     <section id="welcome" class="welcome">
