@@ -118,6 +118,7 @@ code {
   position: absolute; inset-inline-end: 0; top: calc(100% + 8px); z-index: 30;
   display: grid; gap: 4px; min-width: 220px; max-width: min(92vw, 280px);
   max-height: min(70svh, 420px); overflow: auto; padding: 8px; border-radius: 16px;
+  overscroll-behavior-y: contain;
   background: rgba(7,12,22,.97); border: 1px solid rgba(255,255,255,.10); box-shadow: var(--shadow);
 }
 .lang-option {
@@ -834,16 +835,27 @@ html[dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
     background: rgba(7,12,22,.95);
     border: 1px solid rgba(255,255,255,.10);
     box-shadow: var(--shadow);
+    max-height: calc(100vh - 94px);
+    max-height: calc(var(--mobile-nav-room, calc(100dvh - 94px)) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pinch-zoom;
   }
+  .nav > * { flex-shrink: 0; }
+  html.mobile-menu-open { overflow: hidden; overscroll-behavior: none; }
+  html.mobile-menu-open .site-header { position: fixed; inset-inline: 0; top: 0; width: 100%; }
   .nav.open { display: flex; }
   .nav a { padding: 11px 12px; }
   .nav-lang { width: 100%; margin: 6px 0 0; }
   .lang-dropdown, .lang-current { width: 100%; min-width: 0; max-width: none; }
   .lang-current { justify-content: flex-start; }
   .lang-dropdown-panel {
-    position: static; min-width: 0; max-width: none; max-height: 240px;
+    position: static; min-width: 0; max-width: none; max-height: none;
+    overflow: visible;
     margin-top: 8px; box-shadow: none;
   }
+  .lang-dropdown::after { top: 21px; }
 }
 @media (max-width: 560px) {
   .lang-cloud { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
