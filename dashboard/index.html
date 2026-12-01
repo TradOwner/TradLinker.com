@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="canonical" href="https://tradlinker.com/dashboard/">
+  <link rel="icon" href="../image/favicon-32.png">
+  <link rel="stylesheet" href="dashboard.css">
+  <title>Configuration · TradLinker</title>
+  <script src="config.js" defer></script>
+  <script src="languages.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../fr/"><img src="../image/Avatar%20Linker%20rond.webp" alt="" width="38" height="38"><span>Trad<span class="cyan">Linker</span><small>ESPACE DE CONFIGURATION</small></span></a>
+    <nav aria-label="Navigation"><a href="../fr/">Le site</a><a href="https://discord.gg/9tu2DhRFXv" target="_blank" rel="noopener noreferrer">Assistance</a><button id="logout" class="quiet" hidden>Déconnexion</button></nav>
+  </header>
+  <main>
+    <section id="welcome" class="welcome">
+      <span class="eyebrow">VOS SALONS, SANS FRONTIÈRES</span>
+      <h1>Plus de conversations.<br><span class="cyan">Moins de configuration.</span></h1>
+      <p>Reliez vos salons, choisissez leurs langues et réunissez votre communauté. Tout se règle au même endroit.</p>
+      <div class="welcome-actions"><button id="login" class="primary">Se connecter avec Discord</button><button id="demo" class="secondary">Essayer la démonstration</button></div>
+      <p class="fine" id="setup-note">Seuls les serveurs que vous pouvez gérer seront accessibles.</p>
+      <div class="welcome-features"><span>Groupes en quelques clics</span><span>Recherche de salons et de langues</span><span>Vue d’ensemble immédiate</span></div>
+    </section>
+    <section id="workspace" hidden>
+      <div id="demo-banner" class="demo-banner" hidden><span><strong>Mode démonstration</strong> · Données fictives, aucun serveur Discord n’est modifié.</span><button id="reset-demo" class="quiet">Réinitialiser</button></div>
+      <div class="page-heading"><div><span class="eyebrow">VOTRE COMMUNAUTÉ, CONNECTÉE</span><h1>Configuration des traductions</h1><p>Un groupe réunit les salons qui échangent leurs messages traduits.</p></div><div class="server-control"><label for="server">Serveur Discord</label><select id="server"></select></div></div>
+      <div class="stats" aria-label="Vue d’ensemble"><div><span>GROUPES</span><strong id="group-stat">0</strong></div><div><span>SALONS RELIÉS</span><strong id="channel-stat">0</strong></div><div><span>LANGUES UTILISÉES</span><strong id="language-stat">0</strong></div><div class="plan"><span>VOTRE OFFRE</span><strong id="plan-stat">—</strong><small id="limits-stat"></small></div></div>
+      <div class="layout">
+        <aside class="groups-panel panel"><div class="panel-heading"><h2>Vos groupes</h2><span id="group-count" class="badge">0</span></div><label class="search"><span aria-hidden="true">⌕</span><input id="group-search" type="search" placeholder="Rechercher un groupe…" aria-label="Rechercher un groupe"></label><div id="groups" class="group-list"></div><button id="create-group" class="secondary full">＋ Créer un groupe</button><p class="aside-note">Les messages circulent entre les salons d’un même groupe. Les groupes vides de plus de 15 min sont supprimés automatiquement.</p></aside>
+        <section class="editor panel" aria-label="Groupe sélectionné"><div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">＋</div><h2>Votre premier groupe commence ici</h2><p>Créez un groupe, puis ajoutez un salon pour chaque langue de votre communauté.</p><button id="first-group" class="primary">Créer un groupe</button></div><div id="group-editor" hidden><div class="editor-heading"><div><span class="eyebrow">GROUPE DE TRADUCTION</span><h2 id="group-title"></h2><p id="group-description"></p></div><div class="actions"><button id="rename-group" class="quiet">Renommer</button><button id="delete-group" class="danger subtle">Supprimer le groupe</button></div></div><div class="channel-toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="channel-search" type="search" placeholder="Filtrer les salons du groupe…" aria-label="Filtrer les salons du groupe"></label><button id="add-channel" class="primary">＋ Ajouter des salons</button></div><div class="table-scroll"><table><thead><tr><th scope="col">SALON DISCORD</th><th scope="col">LANGUE DU SALON</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="channels"></tbody></table></div><p id="no-channels" class="empty small" hidden>Aucun salon. Ajoutez des salons pour commencer à relier votre communauté.</p><div class="editor-tip"><span aria-hidden="true">✦</span><p>Chaque salon reçoit les messages des autres salons du groupe, traduits dans sa langue.</p></div></div></section>
+      </div>
+      <div class="savebar"><div><strong id="save-status">Tout est à jour</strong><small id="save-detail">Vos changements apparaîtront ici avant l’enregistrement.</small></div><div class="actions"><button id="discard" class="quiet" disabled>Annuler les modifications</button><button id="save" class="primary" disabled>Enregistrer les modifications</button></div></div>
+    </section>
+    <div id="notice" role="status" aria-live="polite" hidden></div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title"><form id="modal-form"><div class="dialog-heading"><h2 id="modal-title"></h2><button type="button" id="close-modal" class="quiet" aria-label="Fermer">✕</button></div><p id="modal-help"></p><div id="modal-body"></div><p id="modal-error" class="error" role="alert"></p><div class="dialog-actions"><button type="button" id="cancel-modal" class="secondary">Annuler</button><button type="submit" id="confirm-modal" class="primary">Valider</button></div></form></dialog>
+  <footer>TradLinker · Une communauté, toutes les langues.</footer>
+</body>
+</html>
