@@ -124,6 +124,7 @@ def nav_html(lang: dict, page: str, data: dict, languages: list[dict]) -> str:
 <a href="/{code}/tradlinker/"{active('tradlinker')}>TradLinker</a>
 <a href="/{code}/tradcoord/"{active('tradcoord')}>TradCoord</a>
 <a href="/{code}/tradassist/"{active('tradassist')}>TradAssist</a>
+<a href="/dashboard/">{"Configuration" if code == "fr" else "Dashboard"}</a>
 <a href="{plans}">{html.escape(data['nav']['plans'])}</a>
 <a href="{faq}">{html.escape(data['nav']['faq'])}</a>
 <a class="btn btn-ghost btn-sm" href="{add}">{html.escape(data['nav']['add'])}</a>
@@ -429,7 +430,7 @@ def main():
     OUT.mkdir(parents=True)
 
     # Static files shared by every locale.
-    for folder in ["css", "js", "image"]:
+    for folder in ["css", "js", "image", "dashboard"]:
         shutil.copytree(ROOT / folder, OUT / folder)
     for filename in ["CNAME", ".nojekyll", "google6813d37b4dac858e.html"]:
         if (ROOT / filename).exists(): shutil.copy2(ROOT / filename, OUT / filename)
