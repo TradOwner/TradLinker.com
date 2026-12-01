@@ -15,6 +15,8 @@
 })();
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Share the selected website language with the configuration dashboard.
+  try { localStorage.setItem('tradlinker.site_language', document.documentElement.lang); } catch {}
   const menuBtn = document.getElementById('menuToggle');
   const nav = document.getElementById('siteNav');
   const year = document.getElementById('year');
