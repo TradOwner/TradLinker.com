@@ -7,8 +7,8 @@
   const memory = new Map();
   const storage = {getItem(key){try{return sessionStorage.getItem(key)??memory.get(key)??null;}catch{return memory.get(key)??null;}},setItem(key,value){memory.set(key,value);try{sessionStorage.setItem(key,value);}catch{}},removeItem(key){memory.delete(key);try{sessionStorage.removeItem(key);}catch{}}};
   const API = (window.TRADLINKER_API || "").replace(/\/$/, "");
-  const state = {demo:false, token:storage.getItem("tradlinker.session"), data:null, groups:[], selected:null, dirty:false, busy:false};
-  let modalSubmit, noticeTimer;
+  const state = {demo:false, token:storage.getItem("tradlinker.session"), data:null, groups:[], selected:null, dirty:false, busy:false,billing:null};
+  let modalSubmit, noticeTimer, billingVersion=0;
   const make = (tag, text, cls) => {const el=document.createElement(tag); if(text!==undefined) el.textContent=text; if(cls) el.className=cls; return el;};
   const clone = value => JSON.parse(JSON.stringify(value));
   const uid = () => crypto.randomUUID();
@@ -27,7 +27,7 @@
     if(!response.ok) {
       if(response.status===401) {state.token=null; storage.removeItem("tradlinker.session");}
       const error=new Error(i18n.apiError(result.detail,response.status));
-      error.status=response.status; throw error;
+      error.status=response.status; error.billingCode=result.billing_code; throw error;
     }
     return result;
   }
@@ -47,6 +47,7 @@
   function applyData(data) {
     state.data=data; state.groups=data.groups.map(g=>({...clone(g),key:uid()})); state.selected=state.groups[0]?.key||null; state.dirty=false;
     $("group-search").value=""; $("channel-search").value=""; render();
+    loadBilling(data.guild.id);
   }
   function render() {
     if(!state.data) return;
@@ -84,6 +85,80 @@
       $("no-channels").textContent=entries.length?t("Aucun salon ne correspond à votre recherche."):t("Aucun salon. Ajoutez des salons pour commencer à relier votre communauté.");
     }
     renderSave();
+    renderBilling();
+  }
+  function billingContext(guildId,version) {return state.data?.guild.id===guildId && billingVersion===version && !state.demo;}
+  function billingButton(label,action,style="primary") {
+    const button=make("button",t(label),style);button.type="button";button.disabled=!!state.billing?.pending;button.onclick=action;return button;
+  }
+  function renderBilling() {
+    const billing=state.billing;
+    $("premium-refresh").disabled=state.demo || !!billing?.pending || !!billing?.loading;
+    $("premium-title").textContent=t("Premium pour ce serveur");$("premium-actions").replaceChildren();$("premium-note").textContent="";$("premium-status").hidden=false;
+    if(state.demo) {
+      $("premium-status").textContent=t("Mode démonstration");$("premium-summary").textContent=t("L’achat et la gestion du Premium sont désactivés dans la démonstration.");
+      const demoButton=billingButton("Gérer mon abonnement",()=>{});demoButton.disabled=true;$("premium-actions").append(demoButton);return;
+    }
+    if(!billing || billing.loading) {$("premium-status").hidden=true;$("premium-summary").textContent=t("Chargement de l’offre…");return;}
+    if(billing.error) {$("premium-status").hidden=true;$("premium-summary").textContent=t("Impossible de charger les informations Premium. Réessayez.");$("premium-actions").append(billingButton("Réessayer",()=>loadBilling(state.data.guild.id),"secondary"));return;}
+    $("premium-status").textContent=t(billing.premium?"Premium actif":"Offre gratuite");
+    $("premium-summary").textContent=t(billing.subscriptions.length?"Seuls vos abonnements pour ce serveur sont affichés.":billing.has_other_subscriber?"Cet abonnement est payé par une autre personne. Seul le souscripteur peut le gérer.":"L’offre Premium porte sur le serveur sélectionné.");
+    if(!billing.subscriptions.length) {
+      $("premium-actions").append(billingButton(billing.premium?"Souscrire pour ce serveur":"Passer ce serveur en Premium",()=>beginBilling("checkout")));
+    } else {
+      for(const [index,subscription] of billing.subscriptions.entries()) {
+        const row=make("div",undefined,"premium-subscription");
+        if(billing.subscriptions.length>1)row.append(make("strong",t("Abonnement {number}",{number:index+1})));
+        const manage=billingButton("Gérer mon abonnement",()=>beginBilling("manage",subscription.subscription_id),"secondary");manage.dataset.subscriptionId=subscription.subscription_id;row.append(manage);
+        if(billing.shared.has(subscription.subscription_id)) {
+          row.append(make("p",t("Ce client Stripe contient plusieurs abonnements. La résiliation ciblée permet de conserver les autres abonnements."),"premium-notice"));
+          const cancel=billingButton("Résilier cet abonnement",()=>beginBilling("cancel",subscription.subscription_id),"danger");cancel.dataset.subscriptionId=subscription.subscription_id;row.append(cancel);
+        }
+        $("premium-actions").append(row);
+      }
+      $("premium-note").textContent=t("Aucune résiliation n’est effectuée ici : Stripe vous demandera confirmation.");
+    }
+    if(billing.pending)$("premium-note").textContent=t("Ouverture de Stripe…");
+  }
+  async function loadBilling(guildId) {
+    const version=++billingVersion;
+    state.billing={loading:!state.demo,error:false,pending:false,premium:state.data?.limits.groups>1,subscriptions:[],has_other_subscriber:false,shared:new Set()};renderBilling();
+    if(state.demo)return;
+    try {
+      const result=await api(`/guilds/${guildId}/billing`);
+      if(!billingContext(guildId,version))return;
+      if(typeof result.premium!=="boolean" || !Array.isArray(result.subscriptions))throw new Error("Invalid billing response");
+      const subscriptions=result.subscriptions.filter(item=>item&&typeof item.subscription_id==="string");
+      state.billing={loading:false,error:false,pending:false,premium:result.premium,subscriptions,has_other_subscriber:!!result.has_other_subscriber,shared:new Set()};
+    } catch {if(billingContext(guildId,version))state.billing.error=true;}
+    finally {if(billingContext(guildId,version)){state.billing.loading=false;renderBilling();}}
+  }
+  function beginBilling(action,subscriptionId) {
+    if(state.demo || state.billing?.pending || !state.data)return;
+    const guildId=state.data.guild.id,version=billingVersion;
+    const proceed=()=>{
+      if(!billingContext(guildId,version))return;
+      const confirmedDraft=state.dirty?JSON.stringify(payload()):null;
+      runBilling(action,subscriptionId,guildId,version,confirmedDraft);
+    };
+    if(state.dirty)confirmAction(t("Ouvrir Stripe ?"),t("Vos modifications non enregistrées seront perdues en quittant le panneau. Continuer vers Stripe ?"),t("Ouvrir Stripe"),proceed);
+    else proceed();
+  }
+  async function runBilling(action,subscriptionId,guildId,version,confirmedDraft) {
+    if(!billingContext(guildId,version))return;
+    state.billing.pending=true;renderBilling();
+    try {
+      const result=await api(`/guilds/${guildId}/billing/${action==="checkout"?"checkout":"portal"}`,{method:"POST",body:JSON.stringify({locale:i18n.language,...action!=="checkout"?{subscription_id:subscriptionId,action}:{}})});
+      if(!billingContext(guildId,version))return;
+      let destination;try{destination=new URL(result.url);if(destination.protocol!=="https:")throw new Error();}catch{throw new Error(t("Le lien Stripe reçu n’est pas valide. Réessayez."));}
+      const leave=()=>{if(!billingContext(guildId,version))return;state.dirty=false;location.assign(destination.href);};
+      if(state.dirty && JSON.stringify(payload())!==confirmedDraft)confirmAction(t("Ouvrir Stripe ?"),t("Vos modifications non enregistrées seront perdues en quittant le panneau. Continuer vers Stripe ?"),t("Ouvrir Stripe"),leave);
+      else leave();
+    } catch(error) {
+      if(!billingContext(guildId,version))return;
+      if(error.billingCode==="shared_customer" && subscriptionId)state.billing.shared.add(subscriptionId);
+      notify(error.message,true);
+    } finally {if(billingContext(guildId,version)){state.billing.pending=false;renderBilling();}}
   }
   function openModal(title, help, submitLabel, build, submit, danger=false) {
     $("modal-title").textContent=title;$("modal-help").textContent=help;$("modal-body").replaceChildren();$("modal-error").textContent="";
@@ -169,6 +244,12 @@
     const target=data.guilds.find(g=>g.id===requested)?.id||data.guilds[0].id;
     $("server").value=target;await loadGuild(target);showWorkspace();storage.removeItem("tradlinker.requested_guild");
   }
+  $("premium-refresh").onclick=()=>{
+    if(state.demo || !state.data)return;
+    const refresh=()=>loadGuild(state.data.guild.id).catch(error=>notify(error.message,true));
+    if(state.dirty)confirmAction(t("Annuler vos modifications ?"),t("Les changements non enregistrés seront perdus et la configuration sera rechargée."),t("Recharger"),refresh);
+    else refresh();
+  };
   $("modal-form").onsubmit=event=>{event.preventDefault();try{if(modalSubmit())$("modal").close();}catch(error){$("modal-error").textContent=error.message;}};
   $("close-modal").onclick=$("cancel-modal").onclick=()=>$("modal").close();
   $("create-group").onclick=$("first-group").onclick=()=>nameModal();$("rename-group").onclick=()=>nameModal(true);
@@ -178,7 +259,7 @@
   $("server").onchange=async()=>{const next=$("server").value,previous=state.data.guild.id;$("server").value=previous;const change=()=>{loadGuild(next).then(()=>$("server").value=next).catch(e=>notify(e.message,true));};if(state.dirty)confirmAction(t("Changer de serveur ?"),t("Les modifications non enregistrées de ce serveur seront perdues."),t("Changer de serveur"),change);else change();};
   $("demo").onclick=()=>startDemo();$("reset-demo").onclick=()=>confirmAction(t("Réinitialiser la démonstration ?"),t("Les essais de cet onglet seront remplacés par les exemples de départ."),t("Réinitialiser"),()=>{storage.removeItem("tradlinker.demo");startDemo(true);});
   $("login").onclick=async()=>{if(!API.startsWith("https://"))return notify(t("L’adresse HTTPS du bot doit être configurée dans dashboard/config.js."),true);try{const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");const verifier=hex(crypto.getRandomValues(new Uint8Array(32)));const challenge=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));storage.setItem("tradlinker.login_verifier",verifier);storage.setItem("tradlinker.login_language",i18n.language);const guild=new URLSearchParams(location.search).get("guild");if(guild)storage.setItem("tradlinker.requested_guild",guild);location.assign(API+"/dashboard/auth/login?challenge="+challenge);}catch{notify(t("La connexion nécessite un navigateur récent et une page HTTPS."),true);}};
-  $("logout").onclick=()=>{const exit=async()=>{if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}storage.removeItem("tradlinker.session");state.token=null;state.dirty=false;state.data=null;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(state.dirty)confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
+  $("logout").onclick=()=>{const exit=async()=>{if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}storage.removeItem("tradlinker.session");state.token=null;state.dirty=false;state.data=null;state.billing=null;++billingVersion;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(state.dirty)confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
   window.addEventListener("tradlinker:languagechange",()=>{if($("modal").open)$("modal").close();$("notice").hidden=true;if(state.data)render();});
   window.addEventListener("beforeunload",event=>{if(state.dirty){event.preventDefault();event.returnValue="";}});
   (async()=>{

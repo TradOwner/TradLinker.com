@@ -8,12 +8,12 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="canonical" href="https://tradlinker.com/dashboard/">
   <link rel="icon" href="../image/favicon-32.png">
-  <link rel="stylesheet" href="dashboard.css?v=20261201">
+  <link rel="stylesheet" href="dashboard.css?v=20261202">
   <title>Configuration · TradLinker</title>
   <script src="config.js" defer></script>
   <script src="languages.js" defer></script>
-  <script src="i18n.js?v=20261201" defer></script>
-  <script src="dashboard.js?v=20261201" defer></script>
+  <script src="i18n.js?v=20261202" defer></script>
+  <script src="dashboard.js?v=20261202" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -33,6 +33,10 @@
       <div id="demo-banner" class="demo-banner" hidden><span><strong>Mode démonstration</strong> · Données fictives, aucun serveur Discord n’est modifié.</span><button id="reset-demo" class="quiet">Réinitialiser</button></div>
       <div class="page-heading"><div><span class="eyebrow">VOTRE COMMUNAUTÉ, CONNECTÉE</span><h1>Configuration des traductions</h1><p>Un groupe réunit les salons qui échangent leurs messages traduits.</p></div><div class="server-control"><label for="server">Serveur Discord</label><select id="server"></select></div></div>
       <div class="stats" aria-label="Vue d’ensemble"><div><span>GROUPES</span><strong id="group-stat">0</strong></div><div><span>SALONS RELIÉS</span><strong id="channel-stat">0</strong></div><div><span>LANGUES UTILISÉES</span><strong id="language-stat">0</strong></div><div class="plan"><span>VOTRE OFFRE</span><strong id="plan-stat">—</strong><small id="limits-stat"></small></div></div>
+      <section id="premium-card" class="panel premium-card" aria-labelledby="premium-title">
+        <div class="premium-heading"><div><span class="eyebrow">PREMIUM</span><h2 id="premium-title">Premium pour ce serveur</h2><p id="premium-summary"></p></div><span id="premium-status" class="badge"></span><button id="premium-refresh" class="quiet" type="button">Recharger</button></div>
+        <div id="premium-actions" class="premium-actions"></div><p id="premium-note" class="premium-note"></p>
+      </section>
       <div class="layout">
         <aside class="groups-panel panel"><div class="panel-heading"><h2>Vos groupes</h2><span id="group-count" class="badge">0</span></div><label class="search"><span aria-hidden="true">⌕</span><input id="group-search" type="search" placeholder="Rechercher un groupe…" aria-label="Rechercher un groupe"></label><div id="groups" class="group-list"></div><button id="create-group" class="secondary full">＋ Créer un groupe</button><p class="aside-note">Les messages circulent entre les salons d’un même groupe. Les groupes vides de plus de 15 min sont supprimés automatiquement.</p></aside>
         <section class="editor panel" aria-label="Groupe sélectionné"><div id="empty" class="empty"><div class="empty-icon" aria-hidden="true">＋</div><h2>Votre premier groupe commence ici</h2><p>Créez un groupe, puis ajoutez un salon pour chaque langue de votre communauté.</p><button id="first-group" class="primary">Créer un groupe</button></div><div id="group-editor" hidden><div class="editor-heading"><div><span class="eyebrow">GROUPE DE TRADUCTION</span><h2 id="group-title"></h2><p id="group-description"></p></div><div class="actions"><button id="rename-group" class="quiet">Renommer</button><button id="delete-group" class="danger subtle">Supprimer le groupe</button></div></div><div class="channel-toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="channel-search" type="search" placeholder="Filtrer les salons du groupe…" aria-label="Filtrer les salons du groupe"></label><button id="add-channel" class="primary">＋ Ajouter des salons</button></div><div class="table-scroll"><table><thead><tr><th scope="col">SALON DISCORD</th><th scope="col">LANGUE DU SALON</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody id="channels"></tbody></table></div><p id="no-channels" class="empty small" hidden>Aucun salon. Ajoutez des salons pour commencer à relier votre communauté.</p><div class="editor-tip"><span aria-hidden="true">✦</span><p>Chaque salon reçoit les messages des autres salons du groupe, traduits dans sa langue.</p></div></div></section>
