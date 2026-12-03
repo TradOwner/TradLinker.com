@@ -112,6 +112,7 @@ def language_menu(languages: list[dict], current: dict, page: str, label: str) -
 
 def nav_html(lang: dict, page: str, data: dict, languages: list[dict]) -> str:
     code = lang["code"]
+    interface = load_json(SRC / "config" / "interface.json")[code]
     home = f"/{code}/"
     if page == "home":
         overview, plans, faq, add = "#presentation", "#offres", "#faq", "#tester"
@@ -119,12 +120,12 @@ def nav_html(lang: dict, page: str, data: dict, languages: list[dict]) -> str:
         overview, plans, faq, add = home + "#presentation", home + "#offres", home + "#faq", home + "#tester"
 
     active = lambda name: ' class="is-active" aria-current="page"' if page == name else ""
-    return f'''<nav class="nav" id="siteNav" aria-label="Main navigation">
+    return f'''<nav class="nav" id="siteNav" aria-label="{html.escape(interface['navigation'], quote=True)}">
 <a href="{overview}">{html.escape(data['nav']['overview'])}</a>
 <a href="/{code}/tradlinker/"{active('tradlinker')}>TradLinker</a>
 <a href="/{code}/tradcoord/"{active('tradcoord')}>TradCoord</a>
 <a href="/{code}/tradassist/"{active('tradassist')}>TradAssist</a>
-<a href="/dashboard/?lang={code}">{"Configuration" if code == "fr" else "Dashboard"}</a>
+<a href="/dashboard/?lang={code}">{html.escape(interface['dashboard'])}</a>
 <a href="{plans}">{html.escape(data['nav']['plans'])}</a>
 <a href="{faq}">{html.escape(data['nav']['faq'])}</a>
 <a class="btn btn-ghost btn-sm" href="{add}">{html.escape(data['nav']['add'])}</a>
@@ -135,6 +136,7 @@ def nav_html(lang: dict, page: str, data: dict, languages: list[dict]) -> str:
 
 def footer_html(lang: str, data: dict, languages: list[dict]) -> str:
     f = data["footer"]
+    interface = load_json(SRC / "config" / "interface.json")[lang]
     legal_lang = lang if any(x["code"] == lang and x.get("legalPublished", x.get("published")) for x in languages) else "en"
     return f'''<footer class="site-footer">
 <div class="container footer-grid">
@@ -151,8 +153,8 @@ def footer_html(lang: str, data: dict, languages: list[dict]) -> str:
 <li><a href="https://discord.gg/9tu2DhRFXv" rel="noopener noreferrer" target="_blank">{html.escape(f['discordSupport'])}</a></li>
 <li><a href="https://donate.stripe.com/7sIeXJaO748k2t2fZ0" rel="noopener noreferrer" target="_blank">{html.escape(f['donate'])}</a></li>
 </ul>
-<div aria-label="TradLinker community links" class="social-row">
-<a aria-label="Discord App Directory" class="social-link" href="https://discord.com/discovery/applications/1323028790770798673" rel="noopener noreferrer" target="_blank" title="Discord App Directory"><img alt="Discord" class="social-icon-img" loading="lazy" src="/image/Discord.png"></a>
+<div aria-label="{html.escape(interface['communityLinks'], quote=True)}" class="social-row">
+<a aria-label="{html.escape(interface['discordDirectory'], quote=True)}" class="social-link" href="https://discord.com/discovery/applications/1323028790770798673" rel="noopener noreferrer" target="_blank" title="{html.escape(interface['discordDirectory'], quote=True)}"><img alt="Discord" class="social-icon-img" loading="lazy" src="/image/Discord.png"></a>
 <a aria-label="Top.gg" class="social-link" href="https://top.gg/fr/bot/1323028790770798673" rel="noopener noreferrer" target="_blank" title="Top.gg"><img alt="Top.gg" class="social-icon-img" loading="lazy" src="/image/top-gg.png"></a>
 <a aria-label="Reddit" class="social-link" href="https://www.reddit.com/user/TradLinker/submitted/" rel="noopener noreferrer" target="_blank" title="Reddit"><img alt="Reddit" class="social-icon-img" loading="lazy" src="/image/Reddit.png"></a>
 </div>
@@ -273,11 +275,28 @@ def localize_fragment(fragment: str, lang: str, page: str) -> str:
     return fragment
 
 
+def localize_language_catalog(fragment: str, lang: str) -> str:
+    labels = load_json(SRC / "config" / "language-names.json")[lang]
+    def replace(match):
+        code = match.group("code")
+        label = labels[code]
+        return (f'<span class="lang-chip" title="{html.escape(label + " (" + code + ")", quote=True)}">'
+                + match.group("flag") + '<span class="lang-name">'
+                + html.escape(label) + '</span><code>' + html.escape(code) + '</code></span>')
+    pattern = r'<span class="lang-chip" title="[^"]*">(?P<flag>.*?)<span class="lang-name">[^<]*</span><code>(?P<code>[^<]+)</code></span>'
+    rendered, count = re.subn(pattern, replace, fragment, flags=re.DOTALL)
+    if count != len(labels):
+        raise ValueError(f"Incomplete language catalog for {lang}: {count}/{len(labels)}")
+    return rendered
+
+
 def make_home_body(lang: str) -> str:
     base = SRC / "content" / lang
     pieces = []
     for name in ["home", "presentation", "offres", "tester"]:
         text = (base / f"{name}.html").read_text(encoding="utf-8")
+        if name == "presentation":
+            text = localize_language_catalog(text, lang)
         pieces.append(localize_fragment(text, lang, "home"))
     faq = (base / "faq.html").read_text(encoding="utf-8")
     return '<div class="page-stack" id="pageStack">\n' + "\n".join(pieces) + "\n</div>\n" + faq
