@@ -413,6 +413,13 @@ def validate_locale(lang: dict):
     missing = [name for name in needed if not (base / name).exists()]
     if missing:
         raise SystemExit(f"Published locale {code!r} is incomplete: {', '.join(missing)}")
+    home = (base / "home.html").read_text(encoding="utf-8")
+    headings = re.findall(r"<h1\b[^>]*>(.*?)</h1>", home, flags=re.IGNORECASE | re.DOTALL)
+    if len(headings) != 1:
+        raise SystemExit(f"Published locale {code!r} must have exactly one home heading")
+    heading_text = html.unescape(re.sub(r"<[^>]*>", "", headings[0]))
+    if code != "en" and re.search(r"\bfor\b", heading_text, flags=re.IGNORECASE):
+        raise SystemExit(f"Published locale {code!r} still has the English connector 'for' in its home heading")
     if lang.get("legalPublished", True):
         for name in ["privacy-policy.md", "terms-of-service.md"]:
             if not (SRC / "legal" / code / name).exists():
@@ -451,42 +458,6 @@ def main():
     build_sitemap(languages)
     robots_txt = f"""User-agent: *
 Allow: /
-
-User-agent: GPTBot
-Disallow: /fr/privacy-policy/
-Disallow: /fr/terms-of-service/
-Disallow: /en/privacy-policy/
-Disallow: /en/terms-of-service/
-
-User-agent: OAI-SearchBot
-Disallow: /fr/privacy-policy/
-Disallow: /fr/terms-of-service/
-Disallow: /en/privacy-policy/
-Disallow: /en/terms-of-service/
-
-User-agent: Google-Extended
-Disallow: /fr/privacy-policy/
-Disallow: /fr/terms-of-service/
-Disallow: /en/privacy-policy/
-Disallow: /en/terms-of-service/
-
-User-agent: ClaudeBot
-Disallow: /fr/privacy-policy/
-Disallow: /fr/terms-of-service/
-Disallow: /en/privacy-policy/
-Disallow: /en/terms-of-service/
-
-User-agent: PerplexityBot
-Disallow: /fr/privacy-policy/
-Disallow: /fr/terms-of-service/
-Disallow: /en/privacy-policy/
-Disallow: /en/terms-of-service/
-
-User-agent: Applebot-Extended
-Disallow: /fr/privacy-policy/
-Disallow: /fr/terms-of-service/
-Disallow: /en/privacy-policy/
-Disallow: /en/terms-of-service/
 
 Sitemap: {BASE_URL}/sitemap.xml
 """
