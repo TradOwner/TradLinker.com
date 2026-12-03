@@ -7,13 +7,16 @@
   const memory = new Map();
   const storage = {getItem(key){try{return sessionStorage.getItem(key)??memory.get(key)??null;}catch{return memory.get(key)??null;}},setItem(key,value){memory.set(key,value);try{sessionStorage.setItem(key,value);}catch{}},removeItem(key){memory.delete(key);try{sessionStorage.removeItem(key);}catch{}}};
   const API = (window.TRADLINKER_API || "").replace(/\/$/, "");
-  const state = {demo:false, token:storage.getItem("tradlinker.session"), data:null, groups:[], selected:null, dirty:false, busy:false,billing:null};
+  const state = {demo:false, token:storage.getItem("tradlinker.session"), userId:null, data:null, groups:[], selected:null, dirty:false, busy:false,billing:null};
   let modalSubmit, noticeTimer, billingVersion=0;
   const make = (tag, text, cls) => {const el=document.createElement(tag); if(text!==undefined) el.textContent=text; if(cls) el.className=cls; return el;};
   const clone = value => JSON.parse(JSON.stringify(value));
   const uid = () => crypto.randomUUID();
+  let draftSession=storage.getItem("tradlinker.draft_session")||uid(), confirmedNavigation=false;
+  storage.setItem("tradlinker.draft_session",draftSession);
   const selected = () => state.groups.find(g=>g.key===state.selected);
   const channel = id => state.data.channels.find(c=>c.id===id);
+  const assignedGroup = (id,except) => state.groups.find(group=>group!==except&&Object.hasOwn(group.channels,id));
   const normalize = value => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
   const matches = (value, query) => normalize(value).includes(normalize(query));
   function languageName(code) {return i18n.languageName(code,state.data?.languages);}
@@ -36,7 +39,28 @@
     $("workspace").inert=busy;
     renderSave();
   }
-  function markDirty() {state.dirty=true; render();}
+  function draftKey() {return state.data?"tradlinker.draft."+(state.demo?"demo":draftSession+"."+(state.userId||"session"))+"."+state.data.guild.id:null;}
+  function rememberDraft() {
+    const key=draftKey();if(!key||!state.dirty)return;
+    storage.setItem(key,JSON.stringify({...payload(),selectedName:selected()?.name}));
+  }
+  function restoreDraft() {
+    const key=draftKey();if(!key)return false;
+    let draft;try{draft=JSON.parse(storage.getItem(key));}catch{}
+    if(!draft||typeof draft.revision!=="string"||!Array.isArray(draft.groups)||draft.groups.some(group=>!group||typeof group.name!=="string"||!group.channels||typeof group.channels!=="object"||Array.isArray(group.channels)))return false;
+    // Keep the original revision: a recovered draft must never overwrite a
+    // configuration changed by Discord commands or by another administrator.
+    const conflict=draft.revision!==state.data.revision;
+    state.data={...state.data,revision:draft.revision};state.groups=draft.groups.map(group=>({...clone(group),key:uid()}));
+    state.selected=state.groups.find(group=>group.name===draft.selectedName)?.key||state.groups[0]?.key||null;state.dirty=true;
+    notify(t(conflict?"La configuration a été modifiée ailleurs. Rechargez-la avant d’enregistrer.":"Brouillon récupéré dans cet onglet. Vos modifications ne sont pas encore enregistrées."),conflict);
+    return true;
+  }
+  function leavePage(url) {
+    rememberDraft();confirmedNavigation=true;
+    try {location.assign(url);} finally {setTimeout(()=>confirmedNavigation=false,500);}
+  }
+  function markDirty() {state.dirty=true;rememberDraft();render();}
   function renderSave() {
     $("save").disabled=!state.dirty||state.busy; $("discard").disabled=!state.dirty||state.busy;
     $("save-status").textContent=state.busy?t("Connexion au serveur…"):state.dirty?t("Modifications non enregistrées"):t("Tout est à jour");
@@ -44,8 +68,9 @@
     document.querySelector(".savebar").classList.toggle("dirty",state.dirty);
     $("save").textContent=state.busy?t("Enregistrement…"):t("Enregistrer les modifications");
   }
-  function applyData(data) {
+  function applyData(data,{recover=false}={}) {
     state.data=data; state.groups=data.groups.map(g=>({...clone(g),key:uid()})); state.selected=state.groups[0]?.key||null; state.dirty=false;
+    if(recover)restoreDraft();else storage.removeItem(draftKey());
     $("group-search").value=""; $("channel-search").value=""; render();
     loadBilling(data.guild.id);
   }
@@ -151,7 +176,7 @@
       const result=await api(`/guilds/${guildId}/billing/${action==="checkout"?"checkout":"portal"}`,{method:"POST",body:JSON.stringify({locale:i18n.language,...action!=="checkout"?{subscription_id:subscriptionId,action}:{}})});
       if(!billingContext(guildId,version))return;
       let destination;try{destination=new URL(result.url);if(destination.protocol!=="https:")throw new Error();}catch{throw new Error(t("Le lien Stripe reçu n’est pas valide. Réessayez."));}
-      const leave=()=>{if(!billingContext(guildId,version))return;state.dirty=false;location.assign(destination.href);};
+      const leave=()=>{if(!billingContext(guildId,version))return;leavePage(destination.href);};
       if(state.dirty && JSON.stringify(payload())!==confirmedDraft)confirmAction(t("Ouvrir Stripe ?"),t("Vos modifications non enregistrées seront perdues en quittant le panneau. Continuer vers Stripe ?"),t("Ouvrir Stripe"),leave);
       else leave();
     } catch(error) {
@@ -200,8 +225,9 @@
     const draw=()=>{
       list.replaceChildren();
       for(const info of state.data.channels.filter(c=>!Object.hasOwn(group.channels,c.id)&&matches(`${c.name} ${c.category||""}`,search.value))) {
-        const row=make("label",undefined,"pick-row"),check=make("input");check.type="checkbox";check.checked=choices.has(info.id);check.disabled=info.usable===false;
-        const text=make("span","# "+info.name);text.append(make("small",(info.category||t("Sans catégorie"))+(info.usable===false?t(" · Permissions du bot insuffisantes"):"")));
+        const owner=assignedGroup(info.id,group);
+        const row=make("label",undefined,"pick-row"),check=make("input");check.type="checkbox";check.checked=choices.has(info.id);check.disabled=info.usable===false||!!owner;
+        const text=make("span","# "+info.name);text.append(make("small",(info.category||t("Sans catégorie"))+(owner?t(" · Déjà dans le groupe « {group} »",{group:owner.name}):info.usable===false?t(" · Permissions du bot insuffisantes"):"")));
         check.onchange=()=>{if(check.checked&&choices.size>=remaining){check.checked=false;return notify(t("Il reste {count} place(s) dans ce groupe.",{count:remaining}),true);}if(check.checked)choices.add(info.id);else choices.delete(info.id);count.textContent=t("{selected} sélectionné(s) · {remaining} place(s) disponible(s)",{selected:choices.size,remaining});};
         row.append(check,text);list.append(row);
       }
@@ -213,12 +239,13 @@
       for(const code of Object.keys(state.data.languages).sort((a,b)=>languageName(a).localeCompare(languageName(b),i18n.language))) {const option=make("option",languageName(code));option.value=code;language.append(option);}language.value=Object.hasOwn(state.data.languages,i18n.language)?i18n.language:(Object.hasOwn(state.data.languages,"en")?"en":Object.keys(state.data.languages)[0]);
       search=make("input");search.type="search";search.placeholder=t("Rechercher un salon ou une catégorie…");search.setAttribute("aria-label",t("Rechercher des salons disponibles"));
       list=make("div",undefined,"picker-list");count=make("p",t("{selected} sélectionné(s) · {remaining} place(s) disponible(s)",{selected:0,remaining}),"picker-count");search.oninput=draw;body.append(label,language,make("br"),make("br"),search,list,count);draw();
-    },()=>{if(!choices.size)throw new Error(t("Sélectionnez au moins un salon."));for(const id of choices)group.channels[id]=language.value;markDirty();return true;});
+    },()=>{if(!choices.size)throw new Error(t("Sélectionnez au moins un salon."));if([...choices].some(id=>assignedGroup(id,group)))throw new Error(t("Un salon ne peut appartenir qu’à un seul groupe. Retirez-le de son groupe actuel avant de l’ajouter ailleurs."));for(const id of choices)group.channels[id]=language.value;markDirty();return true;});
   }
   function confirmAction(title,help,label,action,danger=false) {openModal(title,help,label,()=>{},()=>{action();return true;},danger);}
   function payload(){return {revision:state.data.revision,groups:state.groups.map(({name,original_name,channels})=>({name,original_name,channels}))};}
   async function save() {
     if(state.busy||!state.dirty)return;
+    const assigned=new Set();for(const group of state.groups)for(const id of Object.keys(group.channels)){if(assigned.has(id))return notify(t("Un salon ne peut appartenir qu’à un seul groupe. Retirez-le de son groupe actuel avant de l’ajouter ailleurs."),true);assigned.add(id);}
     if(state.demo){const current=selected()?.name;const data={...clone(state.data),groups:payload().groups.map(g=>({...g,original_name:g.name})),revision:uid()};storage.setItem("tradlinker.demo",JSON.stringify(data));applyData(data);state.selected=state.groups.find(g=>g.name===current)?.key;render();return notify(t("Démonstration enregistrée dans cet onglet. Aucun serveur Discord modifié."));}
     setBusy(true);
     try {const data=await api(`/guilds/${state.data.guild.id}/config`,{method:"PUT",body:JSON.stringify(payload())});const current=selected()?.name;applyData(data);state.selected=state.groups.find(g=>g.name===current)?.key||state.groups[0]?.key;render();notify(t("Configuration enregistrée. Les réglages sont actifs sur votre serveur."));}
@@ -231,14 +258,14 @@
     ],groups:[{name:"Discussions",original_name:"Discussions",channels:{"101":"fr","102":"en","103":"es","104":"de"}},{name:"Annonces",original_name:"Annonces",channels:{"105":"fr","106":"en"}},{name:"Entraide",original_name:"Entraide",channels:{"107":"fr","108":"en"}}]};
   }
   function showWorkspace(){ $("welcome").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;$("demo-banner").hidden=!state.demo; }
-  function startDemo(reset=false) {
+  function startDemo(reset=false,recover=true) {
     state.demo=true;let data;
     try {data=!reset&&JSON.parse(storage.getItem("tradlinker.demo"));}catch{}
-    data=data||demoData();$("server").replaceChildren(new Option(data.guild.name,"demo"));showWorkspace();applyData(data);
+    data=data||demoData();$("server").replaceChildren(new Option(data.guild.name,"demo"));showWorkspace();applyData(data,{recover:recover&&!reset});
   }
-  async function loadGuild(id) {setBusy(true);try{applyData(await api(`/guilds/${id}/config`));}finally{setBusy(false);}}
+  async function loadGuild(id,{recover=true}={}) {setBusy(true);try{applyData(await api(`/guilds/${id}/config`),{recover});}finally{setBusy(false);}}
   async function connect() {
-    const data=await api("/me");state.demo=false;$("server").replaceChildren(...data.guilds.map(g=>new Option(g.name,g.id)));
+    const data=await api("/me");state.demo=false;state.userId=data.user?.id||null;$("server").replaceChildren(...data.guilds.map(g=>new Option(g.name,g.id)));
     if(!data.guilds.length)throw new Error(t("Aucun serveur accessible : TradLinker doit être installé et vous devez avoir la permission Gérer les salons."));
     const requested=new URLSearchParams(location.search).get("guild")||storage.getItem("tradlinker.requested_guild");
     const target=data.guilds.find(g=>g.id===requested)?.id||data.guilds[0].id;
@@ -246,7 +273,7 @@
   }
   $("premium-refresh").onclick=()=>{
     if(state.demo || !state.data)return;
-    const refresh=()=>loadGuild(state.data.guild.id).catch(error=>notify(error.message,true));
+    const refresh=()=>loadGuild(state.data.guild.id,{recover:false}).catch(error=>notify(error.message,true));
     if(state.dirty)confirmAction(t("Annuler vos modifications ?"),t("Les changements non enregistrés seront perdus et la configuration sera rechargée."),t("Recharger"),refresh);
     else refresh();
   };
@@ -255,16 +282,26 @@
   $("create-group").onclick=$("first-group").onclick=()=>nameModal();$("rename-group").onclick=()=>nameModal(true);
   $("delete-group").onclick=()=>{const group=selected();confirmAction(t("Supprimer ce groupe ?"),t("Le groupe « {name} » et ses liaisons seront retirés à l’enregistrement. Les salons Discord eux-mêmes seront conservés.",{name:group.name}),t("Supprimer le groupe"),()=>{state.groups=state.groups.filter(g=>g!==group);state.selected=state.groups[0]?.key||null;markDirty();},true);};
   $("add-channel").onclick=addChannels;$("group-search").oninput=$("channel-search").oninput=render;$("save").onclick=save;
-  $("discard").onclick=()=>confirmAction(t("Annuler vos modifications ?"),t("Les changements non enregistrés seront perdus et la configuration sera rechargée."),t("Recharger"),()=>{if(state.demo)startDemo();else loadGuild(state.data.guild.id).catch(e=>notify(e.message,true));});
-  $("server").onchange=async()=>{const next=$("server").value,previous=state.data.guild.id;$("server").value=previous;const change=()=>{loadGuild(next).then(()=>$("server").value=next).catch(e=>notify(e.message,true));};if(state.dirty)confirmAction(t("Changer de serveur ?"),t("Les modifications non enregistrées de ce serveur seront perdues."),t("Changer de serveur"),change);else change();};
+  $("discard").onclick=()=>confirmAction(t("Annuler vos modifications ?"),t("Les changements non enregistrés seront perdus et la configuration sera rechargée."),t("Recharger"),()=>{if(state.demo)startDemo(false,false);else loadGuild(state.data.guild.id,{recover:false}).catch(e=>notify(e.message,true));});
+  $("server").onchange=async()=>{const next=$("server").value,previous=state.data.guild.id,oldDraft=draftKey();$("server").value=previous;const change=()=>{loadGuild(next).then(()=>{storage.removeItem(oldDraft);$("server").value=next;}).catch(e=>notify(e.message,true));};if(state.dirty)confirmAction(t("Changer de serveur ?"),t("Les modifications non enregistrées de ce serveur seront perdues."),t("Changer de serveur"),change);else change();};
   $("demo").onclick=()=>startDemo();$("reset-demo").onclick=()=>confirmAction(t("Réinitialiser la démonstration ?"),t("Les essais de cet onglet seront remplacés par les exemples de départ."),t("Réinitialiser"),()=>{storage.removeItem("tradlinker.demo");startDemo(true);});
   $("login").onclick=async()=>{if(!API.startsWith("https://"))return notify(t("L’adresse HTTPS du bot doit être configurée dans dashboard/config.js."),true);try{const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");const verifier=hex(crypto.getRandomValues(new Uint8Array(32)));const challenge=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));storage.setItem("tradlinker.login_verifier",verifier);storage.setItem("tradlinker.login_language",i18n.language);const guild=new URLSearchParams(location.search).get("guild");if(guild)storage.setItem("tradlinker.requested_guild",guild);location.assign(API+"/dashboard/auth/login?challenge="+challenge);}catch{notify(t("La connexion nécessite un navigateur récent et une page HTTPS."),true);}};
-  $("logout").onclick=()=>{const exit=async()=>{if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}storage.removeItem("tradlinker.session");state.token=null;state.dirty=false;state.data=null;state.billing=null;++billingVersion;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(state.dirty)confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
+  $("logout").onclick=()=>{const exit=async()=>{if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}storage.removeItem(draftKey());storage.removeItem("tradlinker.session");draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);state.token=null;state.userId=null;state.dirty=false;state.data=null;state.billing=null;++billingVersion;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(state.dirty)confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
   window.addEventListener("tradlinker:languagechange",()=>{if($("modal").open)$("modal").close();$("notice").hidden=true;if(state.data)render();});
-  window.addEventListener("beforeunload",event=>{if(state.dirty){event.preventDefault();event.returnValue="";}});
+  // Browsers may suppress beforeunload (notably on mobile). The tab-local
+  // recovery copy is an additional safeguard, never a server-side save.
+  window.addEventListener("beforeunload",event=>{rememberDraft();if(state.dirty&&!confirmedNavigation){event.preventDefault();event.returnValue="";}});
+  window.addEventListener("pagehide",rememberDraft);
+  window.addEventListener("pageshow",()=>confirmedNavigation=false);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")rememberDraft();});
+  document.addEventListener("click",event=>{
+    const link=event.target.closest?.("a[href]");if(!state.dirty||event.defaultPrevented||!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+    const next=new URL(link.href,location.href);if(next.origin===location.origin&&next.pathname===location.pathname&&next.search===location.search&&next.hash!==location.hash)return;
+    event.preventDefault();confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),()=>leavePage(next.href));
+  });
   (async()=>{
     const hash=new URLSearchParams(location.hash.slice(1));
-    if(hash.has("ticket")){history.replaceState(null,"",location.pathname+location.search);try{const result=await api("/exchange",{method:"POST",body:JSON.stringify({ticket:hash.get("ticket"),verifier:storage.getItem("tradlinker.login_verifier")})});storage.removeItem("tradlinker.login_verifier");state.token=result.token;storage.setItem("tradlinker.session",result.token);}catch(error){notify(error.message,true);return;}}
+    if(hash.has("ticket")){history.replaceState(null,"",location.pathname+location.search);try{const result=await api("/exchange",{method:"POST",body:JSON.stringify({ticket:hash.get("ticket"),verifier:storage.getItem("tradlinker.login_verifier")})});storage.removeItem("tradlinker.login_verifier");state.token=result.token;storage.setItem("tradlinker.session",result.token);draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);}catch(error){notify(error.message,true);return;}}
     if(hash.has("error")){history.replaceState(null,"",location.pathname+location.search);notify(t("La connexion Discord n’a pas abouti. Vous pouvez réessayer."),true);}
     if(new URLSearchParams(location.search).get("demo")==="1")return startDemo();
     if(state.token)try{await connect();}catch(error){notify(error.message,true);}
