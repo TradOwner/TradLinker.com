@@ -11,7 +11,7 @@
   },
   "footer": {
     "brandSubtitle": "Traduzione e organizzazione su Discord",
-    "description": "Bot di traduzione per Discord per comunità multilingue: canali collegati, onboarding, coordinamento, assegnazione dei ruoli e traduzione su richiesta.",
+    "description": "Bot di traduzione per Discord per comunità multilingue: canali collegati, accoglienza, coordinamento, assegnazione dei ruoli e traduzione su richiesta.",
     "linksTitle": "Link utili",
     "discordSupport": "Supporto Discord",
     "donate": "Fai una donazione",
@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Bot di traduzione Discord per server multilingue | TradLinker",
-      "description": "Bot di traduzione Discord con canali collegati, traduzione automatica e su richiesta, sondaggi, onboarding e assegnazione automatica dei ruoli."
+      "description": "Bot di traduzione Discord con canali collegati, traduzione automatica e su richiesta, sondaggi, accoglienza e assegnazione automatica dei ruoli."
     },
     "tradlinker": {
       "title": "Bot di traduzione TradLinker per Discord | Canali multilingue collegati",
@@ -34,8 +34,8 @@
       "description": "TradAssist aggiunge traduzione Discord su richiesta, reazioni con bandiere, traduzione personale nei DM e azioni di traduzione avanzate per server multilingue."
     },
     "tradcoord": {
-      "title": "TradCoord Discord | Onboarding, regole e ruoli automatici",
-      "description": "TradCoord gestisce onboarding Discord, regole, ruoli linguistici e assegnazione massiva o automatica dei ruoli per i server Premium."
+      "title": "TradCoord Discord | Accoglienza, regole e ruoli automatici",
+      "description": "TradCoord gestisce accoglienza Discord, regole, ruoli linguistici e assegnazione massiva o automatica dei ruoli per i server Premium."
     },
     "privacy-policy": {
       "title": "Informativa sulla privacy | TradLinker Suite",

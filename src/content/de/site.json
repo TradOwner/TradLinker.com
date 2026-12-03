@@ -11,7 +11,7 @@
   },
   "footer": {
     "brandSubtitle": "Discord-Übersetzung & Organisation",
-    "description": "Discord-Übersetzungsbot für mehrsprachige Communities: verknüpfte Kanäle, Onboarding, Koordination, Rollenzuweisung und Übersetzung auf Abruf.",
+    "description": "Discord-Übersetzungsbot für mehrsprachige Communities: verknüpfte Kanäle, Mitgliederaufnahme, Koordination, Rollenzuweisung und Übersetzung auf Abruf.",
     "linksTitle": "Nützliche Links",
     "discordSupport": "Discord-Support",
     "donate": "Spenden",
@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Discord-Übersetzungsbot für mehrsprachige Server | TradLinker",
-      "description": "Discord-Übersetzungsbot mit verknüpften Kanälen, automatischer und bedarfsgesteuerter Übersetzung, Umfragen, Onboarding und automatischer Rollenzuweisung."
+      "description": "Discord-Übersetzungsbot mit verknüpften Kanälen, automatischer und bedarfsgesteuerter Übersetzung, Umfragen, Mitgliederaufnahme und automatischer Rollenzuweisung."
     },
     "tradlinker": {
       "title": "TradLinker Discord-Übersetzungsbot | Verknüpfte mehrsprachige Kanäle",
@@ -34,8 +34,8 @@
       "description": "TradAssist ergänzt Discord um Übersetzungen auf Abruf, Flaggenreaktionen, persönliche Übersetzungen in DMs und erweiterte Übersetzungsaktionen für mehrsprachige Server."
     },
     "tradcoord": {
-      "title": "TradCoord Discord | Onboarding, Regeln und automatische Rollen",
-      "description": "TradCoord verwaltet Discord-Onboarding, Regeln, Sprachrollen sowie die Massen- oder automatische Rollenzuweisung für Premium-Server."
+      "title": "TradCoord Discord | Mitgliederaufnahme, Regeln und automatische Rollen",
+      "description": "TradCoord verwaltet Discord-Mitgliederaufnahme, Regeln, Sprachrollen sowie die Massen- oder automatische Rollenzuweisung für Premium-Server."
     },
     "privacy-policy": {
       "title": "Datenschutzerklärung | TradLinker Suite",

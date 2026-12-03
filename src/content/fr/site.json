@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Bot de traduction Discord pour serveurs multilingues | TradLinker",
-      "description": "Bot de traduction Discord : salons liés, traduction automatique et à la demande, sondages, onboarding et attribution automatique de rôles."
+      "description": "Bot de traduction Discord : salons liés, traduction automatique et à la demande, sondages, accueil et attribution automatique de rôles."
     },
     "tradlinker": {
       "title": "TradLinker, bot de traduction Discord | Salons multilingues liés",

@@ -5,17 +5,17 @@
   "nav": {
     "overview": "Ikhtisar",
     "plans": "Paket",
-    "faq": "FAQ",
+    "faq": "Pertanyaan umum",
     "add": "Tambahkan TradLinker Suite",
     "support": "Dukungan"
   },
   "footer": {
     "brandSubtitle": "Penerjemahan & pengelolaan Discord",
-    "description": "Bot penerjemah Discord untuk komunitas multibahasa: kanal tertaut, onboarding, koordinasi, penetapan peran, dan terjemahan sesuai permintaan.",
+    "description": "Bot penerjemah Discord untuk komunitas multibahasa: kanal tertaut, pengenalan anggota baru, koordinasi, penetapan peran, dan terjemahan sesuai permintaan.",
     "linksTitle": "Tautan berguna",
     "discordSupport": "Dukungan Discord",
     "donate": "Donasi",
-    "legalTitle": "Legal",
+    "legalTitle": "Informasi hukum",
     "terms": "Ketentuan Layanan",
     "privacy": "Kebijakan Privasi",
     "copyright": "TradLinker Suite — Tidak berafiliasi dengan Discord Inc."
@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Bot Penerjemah Discord untuk Server Multibahasa | TradLinker",
-      "description": "Bot penerjemah Discord dengan kanal tertaut, terjemahan otomatis dan sesuai permintaan, jajak pendapat, onboarding, dan penetapan peran otomatis."
+      "description": "Bot penerjemah Discord dengan kanal tertaut, terjemahan otomatis dan sesuai permintaan, jajak pendapat, pengenalan anggota baru, dan penetapan peran otomatis."
     },
     "tradlinker": {
       "title": "Bot Penerjemah Discord TradLinker | Kanal Multibahasa Tertaut",
@@ -34,8 +34,8 @@
       "description": "TradAssist menambahkan terjemahan Discord sesuai permintaan, reaksi bendera, terjemahan DM pribadi, dan tindakan terjemahan lanjutan untuk server multibahasa."
     },
     "tradcoord": {
-      "title": "TradCoord Discord | Onboarding, Aturan, dan Peran Otomatis",
-      "description": "TradCoord mengelola onboarding Discord, aturan, peran bahasa, serta penetapan peran massal atau otomatis untuk server Premium."
+      "title": "TradCoord Discord | Pengenalan anggota baru, Aturan, dan Peran Otomatis",
+      "description": "TradCoord mengelola pengenalan anggota baru Discord, aturan, peran bahasa, serta penetapan peran massal atau otomatis untuk server Premium."
     },
     "privacy-policy": {
       "title": "Kebijakan Privasi | TradLinker Suite",
@@ -48,6 +48,6 @@
   },
   "legal": {
     "back": "Kembali ke TradLinker",
-    "updated": "Informasi legal"
+    "updated": "Informasi hukum"
   }
 }

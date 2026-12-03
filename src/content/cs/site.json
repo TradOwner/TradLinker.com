@@ -5,13 +5,13 @@
   "nav": {
     "overview": "Přehled",
     "plans": "Tarify",
-    "faq": "FAQ",
+    "faq": "Časté dotazy",
     "add": "Přidat TradLinker Suite",
     "support": "Podpora"
   },
   "footer": {
     "brandSubtitle": "Překlad a organizace na Discordu",
-    "description": "Překladový bot pro vícejazyčné komunity na Discordu: propojené kanály, onboarding, koordinace, přidělování rolí a překlad na vyžádání.",
+    "description": "Překladový bot pro vícejazyčné komunity na Discordu: propojené kanály, přijímání nových členů, koordinace, přidělování rolí a překlad na vyžádání.",
     "linksTitle": "Užitečné odkazy",
     "discordSupport": "Podpora na Discordu",
     "donate": "Podpořit projekt",
@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Překladový bot pro vícejazyčné Discord servery | TradLinker",
-      "description": "Překladový bot pro Discord s propojenými kanály, automatickým překladem i překladem na vyžádání, anketami, onboardingem a automatickým přidělováním rolí."
+      "description": "Překladový bot pro Discord s propojenými kanály, automatickým překladem i překladem na vyžádání, anketami, přijímáním nových členů a automatickým přidělováním rolí."
     },
     "tradlinker": {
       "title": "Překladový bot TradLinker pro Discord | Propojené vícejazyčné kanály",
@@ -34,8 +34,8 @@
       "description": "TradAssist přidává překlad na vyžádání, reakce vlajkami, osobní překlad v DM a pokročilé překladové akce pro vícejazyčné servery."
     },
     "tradcoord": {
-      "title": "TradCoord Discord | Onboarding, pravidla a automatické role",
-      "description": "TradCoord spravuje onboarding na Discordu, pravidla, jazykové role a hromadné nebo automatické přidělování rolí na Premium serverech."
+      "title": "TradCoord Discord | Přijímání nových členů, pravidla a automatické role",
+      "description": "TradCoord spravuje přijímání nových členů na Discordu, pravidla, jazykové role a hromadné nebo automatické přidělování rolí na Premium serverech."
     },
     "privacy-policy": {
       "title": "Zásady ochrany osobních údajů | TradLinker Suite",
