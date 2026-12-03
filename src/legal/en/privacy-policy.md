@@ -39,7 +39,7 @@ TradAssist may process:
 - text, messages, replies, embeds, stickers, links, and attachments selected or supplied for translation or publication;
 - multilingual posts, configured emojis, and deletion delays;
 - monthly counters required to apply free quotas;
-- the Premium status of a server or Platinum status of a user and, for a subscription, Discord, customer, and subscription identifiers, payment status, and order information received from the payment provider.
+- the Premium status of a server or Platinium status of a user and, for a subscription, Discord, customer, and subscription identifiers, payment status, and order information received from the payment provider.
 
 ### TradCoord
 

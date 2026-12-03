@@ -39,7 +39,7 @@ TradAssist peut traiter :
 - les textes, messages, réponses, intégrations, autocollants, liens et pièces jointes sélectionnés ou fournis pour être traduits ou publiés ;
 - les publications multilingues, émojis et délais de suppression configurés ;
 - les compteurs mensuels nécessaires à l'application des quotas gratuits ;
-- le statut Premium d'un serveur ou Platinum d'un utilisateur et, pour un abonnement, les identifiants Discord, client et abonnement, le statut du paiement et les données de commande communiquées par le prestataire de paiement.
+- le statut Premium d'un serveur ou Platinium d'un utilisateur et, pour un abonnement, les identifiants Discord, client et abonnement, le statut du paiement et les données de commande communiquées par le prestataire de paiement.
 
 ### TradCoord
 

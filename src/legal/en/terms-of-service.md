@@ -25,7 +25,7 @@ You must comply with the minimum age required by Discord and applicable law, Dis
 ## 3. Services and plans
 
 - **TradLinker** connects channels associated with different languages and translates and relays messages, replies, edits, deletions, reactions, and attachments. It also provides multilingual polls. Its free plan currently includes, per server, one group, up to five channels in that group, and one active poll. Its Premium plan includes up to ten groups, fifteen channels per group, and five active polls.
-- **TradAssist** translates text, individual messages, or groups of messages on demand, supports multilingual publications, and may trigger translations through reactions. It may include a quota-limited free plan, an individual Platinum plan, and a server-based Premium plan.
+- **TradAssist** translates text, individual messages, or groups of messages on demand, supports multilingual publications, and may trigger translations through reactions. It may include a quota-limited free plan, an individual Platinium plan, and a server-based Premium plan.
 - **TradCoord** helps communities manage onboarding, rule acceptance, languages, roles, and channel access. It is normally included in a server's Premium access purchased through TradLinker or TradAssist and does not process payments itself.
 
 Depending on the offer, a server's Premium access may activate TradCoord and lift limits on TradAssist features.

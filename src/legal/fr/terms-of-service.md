@@ -25,7 +25,7 @@ Vous devez respecter l'âge minimum requis par Discord et par la loi applicable,
 ## 3. Services et formules
 
 - **TradLinker** relie des salons associés à différentes langues, puis traduit et relaie les messages, réponses, modifications, suppressions, réactions et pièces jointes. Il permet également de créer des sondages multilingues. Sa formule gratuite comprend actuellement, par serveur, un groupe, jusqu'à cinq salons dans ce groupe et un sondage actif. Sa formule Premium comprend jusqu'à dix groupes, quinze salons par groupe et cinq sondages actifs.
-- **TradAssist** traduit à la demande des textes, messages ou séries de messages, permet des publications multilingues et peut déclencher une traduction par réaction. Il peut comprendre une formule gratuite soumise à des quotas, un accès individuel Platinum et un accès Premium rattaché à un serveur.
+- **TradAssist** traduit à la demande des textes, messages ou séries de messages, permet des publications multilingues et peut déclencher une traduction par réaction. Il peut comprendre une formule gratuite soumise à des quotas, un accès individuel Platinium et un accès Premium rattaché à un serveur.
 - **TradCoord** aide les communautés à gérer l'accueil, l'acceptation des règles, les langues, les rôles et les accès aux salons. Il est normalement inclus dans l'accès Premium d'un serveur souscrit par l'intermédiaire de TradLinker ou TradAssist et ne traite aucun paiement.
 
 Selon l'offre, l'accès Premium d'un serveur peut activer TradCoord et lever les limites des fonctions TradAssist.
