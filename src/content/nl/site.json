@@ -11,7 +11,7 @@
   },
   "footer": {
     "brandSubtitle": "Discord-vertaling & organisatie",
-    "description": "Discord-vertaalbot voor meertalige communities: gekoppelde kanalen, onboarding, coördinatie, roltoewijzing en vertaling op aanvraag.",
+    "description": "Discord-vertaalbot voor meertalige communities: gekoppelde kanalen, ledenontvangst, coördinatie, roltoewijzing en vertaling op aanvraag.",
     "linksTitle": "Handige links",
     "discordSupport": "Discord-ondersteuning",
     "donate": "Doneren",
@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Discord-vertaalbot voor meertalige servers | TradLinker",
-      "description": "Discord-vertaalbot met gekoppelde kanalen, automatische vertaling en vertaling op aanvraag, polls, onboarding en automatische roltoewijzing."
+      "description": "Discord-vertaalbot met gekoppelde kanalen, automatische vertaling en vertaling op aanvraag, polls, ledenontvangst en automatische roltoewijzing."
     },
     "tradlinker": {
       "title": "TradLinker Discord-vertaalbot | Gekoppelde meertalige kanalen",
@@ -34,8 +34,8 @@
       "description": "TradAssist voegt Discord-vertaling op aanvraag, vlagreacties, persoonlijke vertaling in DM's en geavanceerde vertaalacties toe voor meertalige servers."
     },
     "tradcoord": {
-      "title": "TradCoord Discord | Onboarding, regels en automatische rollen",
-      "description": "TradCoord beheert Discord-onboarding, regels, taalrollen en bulk- of automatische roltoewijzing voor Premium-servers."
+      "title": "TradCoord Discord | Ledenontvangst, regels en automatische rollen",
+      "description": "TradCoord beheert Discord-ledenontvangst, regels, taalrollen en bulk- of automatische roltoewijzing voor Premium-servers."
     },
     "privacy-policy": {
       "title": "Privacybeleid | TradLinker Suite",

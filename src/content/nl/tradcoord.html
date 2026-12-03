@@ -7,7 +7,7 @@
 <div>
 <p class="eyebrow">Premium-extensie</p>
 <h1>TradCoord</h1>
-<p class="bot-page-sub">De onboarding- en coördinatiebot voor Premium-servers: welkomstflows, acceptatie van regels, taalrollen, toegang per scope en bulk- of automatische roltoewijzing.</p>
+<p class="bot-page-sub">De bot voor ledenontvangst en coördinatie voor Premium-servers: welkomstprocedures, acceptatie van regels, taalrollen, toegang per bereik en bulk- of automatische roltoewijzing.</p>
 </div>
 </div>
 <div class="tag-row">
@@ -33,8 +33,8 @@
 <h3>Aangepast welkom</h3>
 <p>Stel een aangepast welkomstbericht in om leden naar het juiste kanaal te leiden (regels / taalkeuze), zonder onnodige meldingen naar de hele server te sturen.</p>
 <ul>
-<li>Vrije tekst (via modal)</li>
-<li>Eenvoudige variabelen <code>{user}</code> and <code>{channel}</code></li>
+<li>Vrije tekst (via formulier)</li>
+<li>Eenvoudige variabelen <code>{user}</code> en <code>{channel}</code></li>
 <li>Knop die gebruikers rechtstreeks naar het regels- of taalkeuzekanaal stuurt</li>
 </ul>
 </article>
@@ -43,14 +43,14 @@
 <h3>Acceptatie van regels</h3>
 <p>Publiceert een regelsbericht met acceptatieknop, wijst een rol toe aan de gebruiker en verwijst daarna naar de taalkeuze zodat elk lid de eigen toegang kan instellen.</p>
 <ul>
-<li>Eenvoudige flow voor nieuwe leden</li>
+<li>Eenvoudige procedure voor nieuwe leden</li>
 <li>Traceerbaarheid voor moderatie</li>
 <li>Expliciete doorverwijzing naar het taalkeuzekanaal (selfservice voor leden)</li>
 </ul>
 </article>
 <article class="info-card reveal">
 <div class="card-icon red">3</div>
-<h3>Coördinatie per scope</h3>
+<h3>Coördinatie per bereik</h3>
 <p>Maakt interactieve rol-/taalberichten voor één groep, meerdere groepen of alle TradLinker-groepen, zodat leden hun taal kiezen en alleen nuttige meldingen ontvangen.</p>
 <ul>
 <li>Selecteer één of meerdere TradLinker-groepen</li>
@@ -82,7 +82,7 @@
 <article class="detail-card reveal">
 <h3>👋 Welkom</h3>
 <ul class="feature-list compact">
-<li><code>/1-set_welcome</code> — configureert het welkomstbericht (doelkanaal + modale tekst)</li>
+<li><code>/1-set_welcome</code> — configureert het welkomstbericht (doelkanaal + formuliertekst)</li>
 <li><code>/1-clear_welcome</code> — schakelt de welkomstconfiguratie van de server uit en verwijdert deze</li>
 </ul>
 <p class="detail-note">Machtigingen: berichten beheren. Alleen voor Premium-servers.</p>
@@ -110,7 +110,7 @@
 <li><code>/3-delete_coordination</code> — verwijdert een coördinatiegebied met bevestiging</li>
 <li>Ruimt ongebruikte machtigingen/rollen waar mogelijk veilig op</li>
 </ul>
-<p class="detail-note">Verwijderen: machtigingen <em>Berichten beheren</em> + <em>Manage Roles</em>.</p>
+<p class="detail-note">Verwijderen: machtigingen <em>Berichten beheren</em> + <em>Rollen beheren</em>.</p>
 </article>
 <article class="detail-card reveal">
 <h3>👥 Bulkroltoewijzing</h3>
@@ -120,7 +120,7 @@
 <li><code>/4-stop_role_assignment</code> — schakelt automatische toewijzing uit voor een geconfigureerde rol</li>
 <li>Automatisering stoppen verwijdert reeds toegewezen rollen niet</li>
 </ul>
-<p class="detail-note">Premium-server en <em>Manage Roles</em> vereiste machtiging. De eerste bulktoewijzing slaat bots over en respecteert zowel de rolhiërarchie van de beheerder als die van de bot.</p>
+<p class="detail-note">Een Premium-server en de machtiging <em>Rollen beheren</em> zijn vereist. De eerste bulktoewijzing slaat bots over en respecteert zowel de rolhiërarchie van de beheerder als die van de bot.</p>
 </article>
 <article class="detail-card reveal">
 <h3>✅ Wat dit voor je leden verandert</h3>
@@ -134,14 +134,14 @@
 <article class="detail-card reveal">
 <h3>🎯 Voor welk type server is dit ideaal?</h3>
 <ul class="feature-list compact">
-<li>Communities met veel onboardingbehoefte (creators, gaming, support, scholen)</li>
+<li>Gemeenschappen die een gestructureerde ledenontvangst nodig hebben (creators, gaming, support, scholen)</li>
 <li>Servers met veel kanalen/talen die structuur nodig hebben</li>
-<li>Moderatieteams die tijd willen besparen op onboarding en gedeelde rollen</li>
+<li>Moderatieteams die tijd willen besparen op ledenontvangst en gedeelde rollen</li>
 </ul>
 </article>
 </div>
 <div class="notice reveal">
-<strong>Belangrijk:</strong> TradCoord is een <strong>Premium-add-on</strong> voor TradLinker. Taalcoördinatie gebruikt TradLinker-groepen en -talen; bulk- of automatische toewijzing kan elke bestaande rol gebruiken die zowel de beheerder als de bot mogen beheren.
+<strong>Belangrijk:</strong> TradCoord is een <strong>Premium-uitbreiding</strong> voor TradLinker. Taalcoördinatie gebruikt TradLinker-groepen en -talen; bulk- of automatische toewijzing kan elke bestaande rol gebruiken die zowel de beheerder als de bot mogen beheren.
         </div>
 </div>
 </section>

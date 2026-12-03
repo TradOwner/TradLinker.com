@@ -7,7 +7,7 @@
 <div>
 <p class="eyebrow">Premium uzantı</p>
 <h1>TradCoord</h1>
-<p class="bot-page-sub">Premium sunucular için onboarding ve koordinasyon botu: karşılama akışları, kural kabulü, dil rolleri, kapsamlı erişim ve toplu veya otomatik rol atama.</p>
+<p class="bot-page-sub">Premium sunucular için yeni üyeleri karşılama ve koordinasyon botu: karşılama akışları, kural kabulü, dil rolleri, kapsamlı erişim ve toplu veya otomatik rol atama.</p>
 </div>
 </div>
 <div class="tag-row">
@@ -23,7 +23,7 @@
 <section class="section alt">
 <div class="container">
 <div class="section-head reveal">
-<p class="eyebrow">Suite içindeki rolü</p>
+<p class="eyebrow">Araç paketindeki rolü</p>
 <h2>Çeviriden sonra TradCoord devralır</h2>
 <p class="section-sub">TradCoord yeni üyeleri dil seçimi boyunca yönlendirir, doğru erişimi atar ve gereksiz bildirimleri azaltır. Ayrıca mevcut bir rolü tüm mevcut üyelere dağıtabilir ve ardından yeni üyeler veya ilk rolünü alan üyeler için otomatikleştirebilir.</p>
 </div>
@@ -33,8 +33,8 @@
 <h3>Özel karşılama</h3>
 <p>Tüm sunucuya gereksiz bildirimler göndermeden üyeleri doğru kanala (kurallar / dil seçimi) yönlendirmek için özel bir karşılama mesajı ayarlayın.</p>
 <ul>
-<li>Serbest metin (modal ile)</li>
-<li>Basit değişkenler <code>{user}</code> and <code>{channel}</code></li>
+<li>Serbest metin (form üzerinden)</li>
+<li>Basit değişkenler <code>{user}</code> ve <code>{channel}</code></li>
 <li>Kullanıcıları doğrudan kurallar veya dil seçimi kanalına gönderen düğme</li>
 </ul>
 </article>
@@ -45,7 +45,7 @@
 <ul>
 <li>Yeni üyeler için basit akış</li>
 <li>Moderasyon tarafında izlenebilirlik</li>
-<li>Dil seçimi kanalına açık yönlendirme (üyeler için self-servis)</li>
+<li>Dil seçimi kanalına açık yönlendirme (üyeler için kendi kendine yapılandırma)</li>
 </ul>
 </article>
 <article class="info-card reveal">
@@ -82,7 +82,7 @@
 <article class="detail-card reveal">
 <h3>👋 Karşılama</h3>
 <ul class="feature-list compact">
-<li><code>/1-set_welcome</code> — karşılama mesajını yapılandırır (hedef kanal + modal metin)</li>
+<li><code>/1-set_welcome</code> — karşılama mesajını yapılandırır (hedef kanal + form metni)</li>
 <li><code>/1-clear_welcome</code> — sunucu karşılama yapılandırmasını devre dışı bırakır ve kaldırır</li>
 </ul>
 <p class="detail-note">İzinler: mesajları yönet. Premium sunucular için ayrılmıştır.</p>
@@ -110,7 +110,7 @@
 <li><code>/3-delete_coordination</code> — onayla bir koordinasyon alanını siler</li>
 <li>Mümkün olduğunda kullanılmayan izinleri/rolleri güvenle temizler</li>
 </ul>
-<p class="detail-note">Silme: izinler <em>Mesajları yönet</em> + <em>Manage Roles</em>.</p>
+<p class="detail-note">Silme: izinler <em>Mesajları yönet</em> + <em>Rolleri Yönet</em>.</p>
 </article>
 <article class="detail-card reveal">
 <h3>👥 Toplu rol atama</h3>
@@ -120,13 +120,13 @@
 <li><code>/4-stop_role_assignment</code> — yapılandırılmış bir rol için otomatik atamayı devre dışı bırakır</li>
 <li>Otomasyonu durdurmak önceden atanmış rolleri kaldırmaz</li>
 </ul>
-<p class="detail-note">Premium sunucu ve <em>Manage Roles</em> gerekli izin. İlk toplu atama botları atlar ve hem yöneticinin hem botun rol hiyerarşisine uyar.</p>
+<p class="detail-note">Premium sunucu ve <em>Rolleri Yönet</em> izni gereklidir. İlk toplu atama botları atlar ve hem yöneticinin hem botun rol hiyerarşisine uyar.</p>
 </article>
 <article class="detail-card reveal">
 <h3>✅ Bu, üyeleriniz için neyi değiştirir</h3>
 <ul class="feature-list compact">
 <li>Daha net katılım akışı (karşılama + kurallar + dil seçimi)</li>
-<li>Doğru içeriğe ulaşmak için daha az sürtünme</li>
+<li>Doğru içeriğe ulaşmayı kolaylaştıran süreç</li>
 <li>Üyeleri tek tek işlemeye gerek kalmadan ortak rolün tutarlı atanması</li>
 <li>Büyük çok dilli sunucularda daha iyi okunabilirlik</li>
 </ul>
@@ -134,9 +134,9 @@
 <article class="detail-card reveal">
 <h3>🎯 Hangi sunucu türü için en uygun?</h3>
 <ul class="feature-list compact">
-<li>Yoğun onboarding ihtiyacı olan topluluklar (içerik üreticileri, oyun, destek, okullar)</li>
+<li>Yoğun yeni üyeleri karşılama ihtiyacı olan topluluklar (içerik üreticileri, oyun, destek, okullar)</li>
 <li>Çok sayıda kanal/dili olan ve yapıya ihtiyaç duyan sunucular</li>
-<li>Onboarding ve ortak rollerde zaman kazanmak isteyen moderasyon ekipleri</li>
+<li>Yeni üyeleri karşılama ve ortak rollerde zaman kazanmak isteyen moderasyon ekipleri</li>
 </ul>
 </article>
 </div>

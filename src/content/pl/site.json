@@ -5,13 +5,13 @@
   "nav": {
     "overview": "Przegląd",
     "plans": "Plany",
-    "faq": "FAQ",
+    "faq": "Pytania i odpowiedzi",
     "add": "Dodaj TradLinker Suite",
     "support": "Wsparcie"
   },
   "footer": {
     "brandSubtitle": "Tłumaczenie i organizacja na Discordzie",
-    "description": "Bot tłumaczący dla wielojęzycznych społeczności Discord: połączone kanały, onboarding, koordynacja, przypisywanie ról i tłumaczenie na żądanie.",
+    "description": "Bot tłumaczący dla wielojęzycznych społeczności Discord: połączone kanały, wdrażanie nowych członków, koordynacja, przypisywanie ról i tłumaczenie na żądanie.",
     "linksTitle": "Przydatne linki",
     "discordSupport": "Wsparcie na Discordzie",
     "donate": "Wesprzyj",
@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Bot tłumaczący Discord dla wielojęzycznych serwerów | TradLinker",
-      "description": "Bot tłumaczący Discord z połączonymi kanałami, tłumaczeniem automatycznym i na żądanie, ankietami, onboardingiem i automatycznym przypisywaniem ról."
+      "description": "Bot tłumaczący Discord z połączonymi kanałami, tłumaczeniem automatycznym i na żądanie, ankietami, wdrażaniem nowych członków i automatycznym przypisywaniem ról."
     },
     "tradlinker": {
       "title": "Bot tłumaczący TradLinker dla Discorda | Połączone wielojęzyczne kanały",
@@ -34,8 +34,8 @@
       "description": "TradAssist dodaje tłumaczenie Discord na żądanie, reakcje flagami, osobiste tłumaczenia w DM i zaawansowane działania tłumaczeniowe dla wielojęzycznych serwerów."
     },
     "tradcoord": {
-      "title": "TradCoord Discord | Onboarding, zasady i automatyczne role",
-      "description": "TradCoord zarządza onboardingiem Discord, zasadami, rolami językowymi oraz masowym lub automatycznym przypisywaniem ról na serwerach Premium."
+      "title": "TradCoord Discord | Wdrażanie nowych członków, zasady i automatyczne role",
+      "description": "TradCoord zarządza wdrażaniem nowych członków Discord, zasadami, rolami językowymi oraz masowym lub automatycznym przypisywaniem ról na serwerach Premium."
     },
     "privacy-policy": {
       "title": "Polityka prywatności | TradLinker Suite",

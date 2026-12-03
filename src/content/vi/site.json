@@ -5,7 +5,7 @@
   "nav": {
     "overview": "Tổng quan",
     "plans": "Gói dịch vụ",
-    "faq": "FAQ",
+    "faq": "Câu hỏi thường gặp",
     "add": "Thêm TradLinker Suite",
     "support": "Hỗ trợ"
   },
@@ -23,7 +23,7 @@
   "pages": {
     "home": {
       "title": "Bot dịch thuật Discord cho máy chủ đa ngôn ngữ | TradLinker",
-      "description": "Bot dịch thuật Discord với kênh liên kết, dịch tự động và theo yêu cầu, khảo sát, onboarding và tự động gán vai trò."
+      "description": "Bot dịch thuật Discord với kênh liên kết, dịch tự động và theo yêu cầu, khảo sát, hướng dẫn thành viên mới và tự động gán vai trò."
     },
     "tradlinker": {
       "title": "Bot dịch thuật Discord TradLinker | Kênh đa ngôn ngữ liên kết",
@@ -34,8 +34,8 @@
       "description": "TradAssist bổ sung dịch Discord theo yêu cầu, phản ứng bằng cờ, dịch DM cá nhân và các thao tác dịch nâng cao cho máy chủ đa ngôn ngữ."
     },
     "tradcoord": {
-      "title": "TradCoord Discord | Onboarding, quy tắc và vai trò tự động",
-      "description": "TradCoord quản lý onboarding Discord, quy tắc, vai trò ngôn ngữ và gán vai trò hàng loạt hoặc tự động cho máy chủ Premium."
+      "title": "TradCoord Discord | Hướng dẫn thành viên mới, quy tắc và vai trò tự động",
+      "description": "TradCoord quản lý hướng dẫn thành viên mới Discord, quy tắc, vai trò ngôn ngữ và gán vai trò hàng loạt hoặc tự động cho máy chủ Premium."
     },
     "privacy-policy": {
       "title": "Chính sách quyền riêng tư | TradLinker Suite",
