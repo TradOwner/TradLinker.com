@@ -10,6 +10,8 @@ import shutil
 from pathlib import Path
 from urllib.parse import quote
 
+from site_stats import load_stats, server_count_label
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
 OUT = ROOT / "_site"
@@ -290,11 +292,16 @@ def localize_language_catalog(fragment: str, lang: str) -> str:
     return rendered
 
 
-def make_home_body(lang: str) -> str:
+def make_home_body(lang: str, stats: dict) -> str:
     base = SRC / "content" / lang
     pieces = []
     for name in ["home", "presentation", "offres", "tester"]:
         text = (base / f"{name}.html").read_text(encoding="utf-8")
+        if name == "home":
+            if text.count("{{SERVER_COUNT}}") != 1:
+                raise ValueError(f"Missing or duplicate server count placeholder for {lang}")
+            interface = load_json(SRC / "config" / "interface.json")[lang]
+            text = text.replace("{{SERVER_COUNT}}", html.escape(server_count_label(stats, lang, interface)))
         if name == "presentation":
             text = localize_language_catalog(text, lang)
         pieces.append(localize_fragment(text, lang, "home"))
@@ -447,6 +454,7 @@ def validate_locale(lang: dict):
 
 def main():
     languages = load_json(SRC / "config" / "languages.json")
+    stats = load_stats(SRC / "config" / "stats.json")
     # Default legal publication status follows locale publication status.
     for item in languages:
         item.setdefault("legalPublished", item.get("published", False))
@@ -460,12 +468,13 @@ def main():
         shutil.copytree(ROOT / folder, OUT / folder)
     for filename in ["CNAME", ".nojekyll", "google6813d37b4dac858e.html"]:
         if (ROOT / filename).exists(): shutil.copy2(ROOT / filename, OUT / filename)
+    write_page(OUT / "stats.json", json.dumps(stats, ensure_ascii=False, indent=2) + "\n")
 
     published = [x for x in languages if x.get("published")]
     for lang in published:
         code = lang["code"]
         data = load_json(SRC / "content" / code / "site.json")
-        write_page(OUT / code / "index.html", render_layout(lang, "home", data, make_home_body(code), languages))
+        write_page(OUT / code / "index.html", render_layout(lang, "home", data, make_home_body(code, stats), languages))
         for page in ["tradlinker", "tradassist", "tradcoord"]:
             write_page(OUT / code / page / "index.html", render_layout(lang, page, data, make_product_body(code, page), languages))
         if lang.get("legalPublished"):
