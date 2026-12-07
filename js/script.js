@@ -96,6 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const languageLinks = [...document.querySelectorAll('.lang-option[href]')];
   languageLinks.forEach(link => {
     link.addEventListener('click', (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const target = link.getAttribute('href');
       if (!target) return;
 
@@ -144,17 +145,22 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('pageshow', closeMenu);
   }
 
-  // Reveal on scroll (kept from original)
+  // Keep the original fade/slide transition; only hide when the observer works.
   const revealEls = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        io.unobserve(entry.target);
-      }
+  if (!reduceMotion && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => {
+      el.classList.add('reveal-pending');
+      io.observe(el);
     });
-  }, { threshold: 0.12 });
-  revealEls.forEach(el => io.observe(el));
+  }
 
   let currentPageId = pagePanels.find(p => p.classList.contains('is-active'))?.id || 'home';
 
@@ -211,6 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       panel.classList.add('panel-hidden');
     }
   });
+  document.documentElement.classList.add('panels-ready');
 
   // Click navigation / internal page links
   pageLinks.forEach(link => {
@@ -230,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Clickable home tiles -> dedicated bot pages
-  const homeTiles = [...document.querySelectorAll('[data-card-page]')];
+  const homeTiles = [...document.querySelectorAll('[data-card-page]')].filter(tile => !tile.matches('a[href]'));
   homeTiles.forEach(tile => {
     const targetId = tile.getAttribute('data-card-page');
     if (!targetId) return;
@@ -295,6 +302,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showOfferPanel(target);
     });
   });
+  document.documentElement.classList.add('offer-panels-ready');
   function handleHashChange(initial = false) {
     const rawHash = location.hash || '';
 
