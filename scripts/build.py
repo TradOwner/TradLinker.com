@@ -72,13 +72,26 @@ def published_for_page(languages: list[dict], page: str) -> list[dict]:
     return [x for x in languages if x.get("published")]
 
 
+def default_page_url(page: str) -> str:
+    # Keep a stable, indexable fallback while / detects the visitor's language.
+    return page_url("en", page)
+
+
+def favicon_links() -> str:
+    return '''<link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/image/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="48x48" href="/image/favicon-48.png">
+  <link rel="icon" type="image/png" sizes="180x180" href="/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/image/apple-touch-icon.png">'''
+
+
 def alternate_links(languages: list[dict], page: str) -> str:
     items = []
     for lang in published_for_page(languages, page):
         items.append(
             f'<link rel="alternate" hreflang="{html.escape(lang["hreflang"])}" href="{page_url(lang["code"], page)}">'
         )
-    items.append(f'<link rel="alternate" hreflang="x-default" href="{page_url("en", page)}">')
+    items.append(f'<link rel="alternate" hreflang="x-default" href="{default_page_url(page)}">')
     return "\n  ".join(items)
 
 
@@ -181,6 +194,7 @@ def structured_data(lang: dict, page: str, canonical: str, meta: dict) -> str:
             "name": "TLK Forge",
             "url": BASE_URL,
             "email": "mailto:tradsphere@gmail.com",
+            "logo": {"@type": "ImageObject", "url": BASE_URL + "/favicon.png", "width": 180, "height": 180},
         },
         {
             "@type": "WebSite",
@@ -188,6 +202,15 @@ def structured_data(lang: dict, page: str, canonical: str, meta: dict) -> str:
             "url": BASE_URL + "/",
             "name": "TradLinker Suite",
             "publisher": {"@id": f"{BASE_URL}/#organization"},
+            "inLanguage": lang["hreflang"],
+        },
+        {
+            "@type": "WebPage",
+            "@id": canonical + "#webpage",
+            "url": canonical,
+            "name": meta["title"],
+            "description": meta["description"],
+            "isPartOf": {"@id": f"{BASE_URL}/#website"},
             "inLanguage": lang["hreflang"],
         },
     ]
@@ -217,7 +240,7 @@ def render_layout(lang: dict, page: str, data: dict, body: str, languages: list[
         for x in published_for_page(languages, page) if x["code"] != lang["code"]
     )
     preload = '<link rel="preload" as="image" href="/image/Banniere.webp" type="image/webp" fetchpriority="high">' if page == "home" else ""
-    body_class = " class=\"legal-body\"" if legal else ""
+    body_class = ' class="legal-body"' if legal else ""
     robots = "noindex,follow" if legal else "index,follow,max-image-preview:large"
     css_version = asset_version(ROOT / "css" / "styles.css")
     js_version = asset_version(ROOT / "js" / "script.js")
@@ -248,9 +271,7 @@ def render_layout(lang: dict, page: str, data: dict, body: str, languages: list[
   <meta name="twitter:title" content="{html.escape(meta['title'], quote=True)}">
   <meta name="twitter:description" content="{html.escape(meta['description'], quote=True)}">
   <meta name="twitter:image" content="{BASE_URL}/image/og-tradlinker.jpg">
-  <link rel="icon" sizes="32x32" type="image/png" href="/image/favicon-32.png">
-  <link rel="icon" type="image/webp" href="/image/Avatar%20Linker%20rond.webp">
-  <link rel="apple-touch-icon" href="/image/apple-touch-icon.png">
+  {favicon_links()}
   {preload}
   <link rel="stylesheet" href="/css/styles.css?v={css_version}">
   <script defer src="/js/script.js?v={js_version}"></script>
@@ -274,6 +295,15 @@ def localize_fragment(fragment: str, lang: str, page: str) -> str:
     fragment = re.sub(r'(?P<attr>(?:src|href)=\")(?:(?:\.\./)+)(?=(?:image|css|js)/)', r'\g<attr>/', fragment)
     if page != "home":
         fragment = re.sub(r'href="#(presentation|offres|tester|faq|home)"', rf'href="/{lang}/#\1"', fragment)
+    # Native anchors work for crawlers, keyboard users and browsers without JS.
+    def product_link(match):
+        attrs = re.sub(r'\s+(?:role|tabindex)="[^"]*"', '', match.group('attrs'))
+        target = rel_page_url(lang, match.group('product'))
+        return f'<a{attrs} href="{target}">{match.group("body")}</a>'
+    fragment = re.sub(
+        r'<article\b(?P<attrs>[^>]*\bdata-card-page="(?P<product>tradlinker|tradassist|tradcoord)"[^>]*)>(?P<body>.*?)</article>',
+        product_link, fragment, flags=re.DOTALL,
+    )
     return fragment
 
 
@@ -400,15 +430,17 @@ def write_page(path: Path, content: str):
 
 def build_root(languages: list[dict]):
     published = [x for x in languages if x.get("published")]
-    links = " · ".join(f'<a href="/{x["code"]}/">{html.escape(x["nativeName"])}</a>' for x in published)
+    links = " · ".join(f'<a href="/{x["code"]}/" hreflang="{html.escape(x["hreflang"])}">{html.escape(x["nativeName"])}</a>' for x in published)
     codes = json.dumps([x["code"] for x in published])
-    root_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradLinker Suite</title><meta name="description" content="TradLinker Suite multilingual website."><meta name="robots" content="noindex,follow"><link rel="canonical" href="{BASE_URL}/en/">{alternate_links(languages, 'home')}<script>(function(){{var p={codes};var langs=navigator.languages||[navigator.language||'en'];var target='en';for(var i=0;i<langs.length;i++){{var b=String(langs[i]).toLowerCase().split('-')[0];if(p.indexOf(b)!==-1){{target=b;break;}}}}location.replace('/'+target+'/'+(location.hash||''));}})();</script></head><body><p>Redirecting…</p><p>{links}</p></body></html>'''
+    # Preserve the existing automatic language landing. Index the locale pages,
+    # not this routing page, and declare icons before the redirect executes.
+    root_html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TradLinker Suite</title><meta name="description" content="TradLinker Suite multilingual website."><meta name="robots" content="noindex,follow"><link rel="canonical" href="{BASE_URL}/en/">{alternate_links(languages, 'home')}{favicon_links()}<script>(function(){{var p={codes};var langs=navigator.languages||[navigator.language||'en'];var target='en';for(var i=0;i<langs.length;i++){{var b=String(langs[i]).toLowerCase().split('-')[0];if(p.indexOf(b)!==-1){{target=b;break;}}}}location.replace('/'+target+'/'+(location.hash||''));}})();</script></head><body><p>Redirecting…</p><p>{links}</p></body></html>'''
     write_page(OUT / "index.html", root_html)
 
 
 def build_404(languages: list[dict]):
     links = "".join(f'<li><a href="/{x["code"]}/">{html.escape(x["nativeName"])}</a></li>' for x in languages if x.get("published"))
-    text = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | TradLinker</title><link rel="stylesheet" href="/css/styles.css"></head><body><main class="app-main"><section class="section"><div class="container legal-container"><article class="legal-card"><h1>Page not found</h1><p>This page does not exist. Choose a language to return to TradLinker.</p><ul>{links}</ul></article></div></section></main></body></html>'''
+    text = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | TradLinker</title>{favicon_links()}<link rel="stylesheet" href="/css/styles.css"></head><body><main class="app-main"><section class="section"><div class="container legal-container"><article class="legal-card"><h1>Page not found</h1><p>This page does not exist. Choose a language to return to TradLinker.</p><ul>{links}</ul></article></div></section></main></body></html>'''
     write_page(OUT / "404.html", text)
 
 
@@ -424,7 +456,7 @@ def build_sitemap(languages: list[dict]):
                 f'<xhtml:link rel="alternate" hreflang="{html.escape(alt["hreflang"])}" href="{page_url(alt["code"], page)}"/>'
                 for alt in langs
             )
-            alternates += f'<xhtml:link rel="alternate" hreflang="x-default" href="{page_url("en", page)}"/>'
+            alternates += f'<xhtml:link rel="alternate" hreflang="x-default" href="{default_page_url(page)}"/>'
             rows.append(f'<url><loc>{page_url(lang["code"], page)}</loc>{alternates}</url>')
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + f'<urlset {xmlns}>\n' + "\n".join(rows) + '\n</urlset>\n'
     write_page(OUT / "sitemap.xml", xml)
@@ -460,13 +492,15 @@ def main():
         item.setdefault("legalPublished", item.get("published", False))
         validate_locale(item)
 
+    if OUT.resolve().parent != ROOT.resolve() or OUT.name != '_site':
+        raise SystemExit('Refusing to clear an unexpected build directory')
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
 
     # Static files shared by every locale.
     for folder in ["css", "js", "image", "dashboard"]:
         shutil.copytree(ROOT / folder, OUT / folder)
-    for filename in ["CNAME", ".nojekyll", "google6813d37b4dac858e.html"]:
+    for filename in ["CNAME", ".nojekyll", "google6813d37b4dac858e.html", "favicon.ico", "favicon.png"]:
         if (ROOT / filename).exists(): shutil.copy2(ROOT / filename, OUT / filename)
     write_page(OUT / "stats.json", json.dumps(stats, ensure_ascii=False, indent=2) + "\n")
 
