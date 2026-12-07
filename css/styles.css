@@ -630,16 +630,22 @@ code {
   font-size: .88rem;
 }
 
-/* Reveal */
+/* Content is visible by default, including without JavaScript. */
 .reveal {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity .55s ease, transform .55s ease;
+}
+.reveal.reveal-pending {
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity .55s ease, transform .55s ease;
 }
 .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
 }
+
+.suite-chip:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
 
 
 
@@ -881,7 +887,7 @@ html[dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
 .page-panel {
   display: block;
 }
-.page-panel.panel-hidden {
+.panels-ready .page-panel.panel-hidden {
   display: none;
 }
 .page-panel[hidden] {
@@ -921,7 +927,7 @@ html[dir="rtl"] code { direction: ltr; unicode-bidi: isolate; }
 .offer-info-panel {
   margin-top: 0;
 }
-.offer-info-panel.offer-panel-hidden {
+.offer-panels-ready .offer-info-panel.offer-panel-hidden {
   display: none !important;
 }
 .offer-info-panel h4 {
