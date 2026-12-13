@@ -7,7 +7,7 @@
   const memory = new Map();
   const storage = {getItem(key){try{return sessionStorage.getItem(key)??memory.get(key)??null;}catch{return memory.get(key)??null;}},setItem(key,value){memory.set(key,value);try{sessionStorage.setItem(key,value);}catch{}},removeItem(key){memory.delete(key);try{sessionStorage.removeItem(key);}catch{}}};
   const API = (window.TRADLINKER_API || "").replace(/\/$/, "");
-  const state = {demo:false, token:storage.getItem("tradlinker.session"), userId:null, data:null, groups:[], selected:null, dirty:false, busy:false,billing:null};
+  const state = {demo:false, token:storage.getItem("tradlinker.session"), userId:null, data:null, groups:[], selected:null, dirty:false, busy:false,billing:null,suite:null,tradlinkerReady:true};
   let modalSubmit, noticeTimer, billingVersion=0;
   const make = (tag, text, cls) => {const el=document.createElement(tag); if(text!==undefined) el.textContent=text; if(cls) el.className=cls; return el;};
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -29,8 +29,12 @@
     let result={}; try {result=await response.json();} catch {}
     if(!response.ok) {
       if(response.status===401) {state.token=null; storage.removeItem("tradlinker.session");}
-      const error=new Error(i18n.apiError(result.detail,response.status));
-      error.status=response.status; error.billingCode=result.billing_code; throw error;
+      const suiteMessages={config_conflict:"La configuration a été modifiée ailleurs. Rechargez-la avant d’enregistrer.",manage_guild_required:"La permission Gérer le serveur est requise.",invalid_config:"Les réglages ne sont pas valides.",channel_unavailable:"Un salon est introuvable ou ses permissions sont insuffisantes.",backup_failed:"La sauvegarde n’a pas pu être confirmée. Rechargez la configuration avant de réessayer.",records_unavailable:"Ce service est temporairement indisponible. Réessayez.",bot_unavailable:"Ce service est temporairement indisponible. Réessayez.",suite_unavailable:"Ce service est temporairement indisponible. Réessayez.",invalid_request:"La demande n’est pas valide.",forbidden:"Vous n’avez pas les permissions nécessaires pour ce réglage.",unsupported_action:"Cette action n’est pas disponible."};
+      for(const [code,alias] of Object.entries({revision_conflict:"config_conflict",persistence_failed:"backup_failed",discord_action_failed:"backup_failed",unavailable:"suite_unavailable",channel_forbidden:"channel_unavailable",role_forbidden:"forbidden",invalid_groups:"invalid_config",coordination_limit:"invalid_config",invalid_request_id:"invalid_request",unknown_action:"unsupported_action",not_found:"config_conflict",message_forbidden:"forbidden"}))suiteMessages[code]=suiteMessages[alias];
+      suiteMessages.premium_required="Un accès Premium est nécessaire pour configurer TradCoord.";suiteMessages.job_busy="Traitement en cours…";
+      const billingMessages={shared_customer:"Ce client Stripe contient plusieurs abonnements. Utilisez la résiliation ciblée pour préserver les autres abonnements.",not_owned:"Abonnement introuvable pour ce compte Discord.",inconsistent:"Les informations de cet abonnement ne correspondent pas au souscripteur. Contactez le support.",already_subscribed:"Vous avez déjà un abonnement actif. Utilisez sa gestion.",ended:"Cet abonnement est déjà terminé. Rechargez la page pour actualiser son statut.",checkout_completed:"Le paiement est déjà terminé. Attendez la confirmation Stripe avant de réessayer.",stripe_error:"Une erreur Stripe empêche de créer ce lien. Réessayez ou contactez le support.",records_unavailable:"Les informations de facturation ne sont pas disponibles. Contactez le support.",unavailable:"La facturation Premium est temporairement indisponible. Réessayez plus tard."};
+      const error=new Error(suiteMessages[result.suite_code]?t(suiteMessages[result.suite_code]):billingMessages[result.billing_code]?t(billingMessages[result.billing_code]):i18n.apiError(result.detail,response.status));
+      error.status=response.status; error.billingCode=result.billing_code;error.suiteCode=result.suite_code;error.applied=result.applied??result.state_applied;error.reloadRequired=!!result.reload_required; throw error;
     }
     return result;
   }
@@ -68,11 +72,13 @@
     document.querySelector(".savebar").classList.toggle("dirty",state.dirty);
     $("save").textContent=state.busy?t("Enregistrement…"):t("Enregistrer les modifications");
   }
-  function applyData(data,{recover=false}={}) {
+  function applyData(data,{recover=false,preserveDraft=false}={}) {
+    if(!data.polls&&state.data?.guild.id===data.guild.id&&state.data.polls)data={...data,polls:state.data.polls};
     state.data=data; state.groups=data.groups.map(g=>({...clone(g),key:uid()})); state.selected=state.groups[0]?.key||null; state.dirty=false;
-    if(recover)restoreDraft();else storage.removeItem(draftKey());
+    if(recover)restoreDraft();else if(!preserveDraft)storage.removeItem(draftKey());
     $("group-search").value=""; $("channel-search").value=""; render();
     loadBilling(data.guild.id);
+    window.dispatchEvent(new CustomEvent("tradlinker:guild-loaded",{detail:{guild:data.guild}}));
   }
   function render() {
     if(!state.data) return;
@@ -81,6 +87,7 @@
     $("language-stat").textContent=new Set(state.groups.flatMap(g=>Object.values(g.channels))).size;
     $("plan-stat").textContent=state.data.limits.groups>1?t("Premium"):t("Gratuite");
     $("limits-stat").textContent=t("{groups} groupe(s) · {channels} salons / groupe",{groups:state.data.limits.groups,channels:state.data.limits.channels_per_group});
+    if(state.data.polls)$("limits-stat").textContent+=" · "+t("{active}/{limit} sondages actifs",state.data.polls);
     $("group-count").textContent=`${state.groups.length}/${state.data.limits.groups}`;
     $("create-group").disabled=state.groups.length>=state.data.limits.groups;
     $("groups").replaceChildren();
@@ -116,6 +123,8 @@
   function billingButton(label,action,style="primary") {
     const button=make("button",t(label),style);button.type="button";button.disabled=!!state.billing?.pending;button.onclick=action;return button;
   }
+  function hasUnsavedChanges(){return state.dirty||!!window.TradLinkerSuite?.hasUnsavedChanges();}
+  function billingDraftFingerprint(){return JSON.stringify({linker:state.dirty?payload():null,suite:window.TradLinkerSuite?.draftFingerprint()||null});}
   function renderBilling() {
     const billing=state.billing;
     $("premium-refresh").disabled=state.demo || !!billing?.pending || !!billing?.loading;
@@ -150,7 +159,7 @@
     state.billing={loading:!state.demo,error:false,pending:false,premium:state.data?.limits.groups>1,subscriptions:[],has_other_subscriber:false,shared:new Set()};renderBilling();
     if(state.demo)return;
     try {
-      const result=await api(`/guilds/${guildId}/billing`);
+      const result=await api(`${state.suite?"/suite":""}/guilds/${guildId}/billing`);
       if(!billingContext(guildId,version))return;
       if(typeof result.premium!=="boolean" || !Array.isArray(result.subscriptions))throw new Error("Invalid billing response");
       const subscriptions=result.subscriptions.filter(item=>item&&typeof item.subscription_id==="string");
@@ -163,21 +172,21 @@
     const guildId=state.data.guild.id,version=billingVersion;
     const proceed=()=>{
       if(!billingContext(guildId,version))return;
-      const confirmedDraft=state.dirty?JSON.stringify(payload()):null;
+      const confirmedDraft=billingDraftFingerprint();
       runBilling(action,subscriptionId,guildId,version,confirmedDraft);
     };
-    if(state.dirty)confirmAction(t("Ouvrir Stripe ?"),t("Vos modifications non enregistrées seront perdues en quittant le panneau. Continuer vers Stripe ?"),t("Ouvrir Stripe"),proceed);
+    if(hasUnsavedChanges())confirmAction(t("Ouvrir Stripe ?"),t("Vos modifications non enregistrées seront perdues en quittant le panneau. Continuer vers Stripe ?"),t("Ouvrir Stripe"),proceed);
     else proceed();
   }
   async function runBilling(action,subscriptionId,guildId,version,confirmedDraft) {
     if(!billingContext(guildId,version))return;
     state.billing.pending=true;renderBilling();
     try {
-      const result=await api(`/guilds/${guildId}/billing/${action==="checkout"?"checkout":"portal"}`,{method:"POST",body:JSON.stringify({locale:i18n.language,...action!=="checkout"?{subscription_id:subscriptionId,action}:{}})});
+      const result=await api(`${state.suite?"/suite":""}/guilds/${guildId}/billing/${action==="checkout"?"checkout":"portal"}`,{method:"POST",body:JSON.stringify({locale:i18n.language,...action!=="checkout"?{subscription_id:subscriptionId,action}:{}})});
       if(!billingContext(guildId,version))return;
       let destination;try{destination=new URL(result.url);if(destination.protocol!=="https:")throw new Error();}catch{throw new Error(t("Le lien Stripe reçu n’est pas valide. Réessayez."));}
       const leave=()=>{if(!billingContext(guildId,version))return;leavePage(destination.href);};
-      if(state.dirty && JSON.stringify(payload())!==confirmedDraft)confirmAction(t("Ouvrir Stripe ?"),t("Vos modifications non enregistrées seront perdues en quittant le panneau. Continuer vers Stripe ?"),t("Ouvrir Stripe"),leave);
+      if(hasUnsavedChanges() && billingDraftFingerprint()!==confirmedDraft)confirmAction(t("Ouvrir Stripe ?"),t("Vos modifications non enregistrées seront perdues en quittant le panneau. Continuer vers Stripe ?"),t("Ouvrir Stripe"),leave);
       else leave();
     } catch(error) {
       if(!billingContext(guildId,version))return;
@@ -187,6 +196,7 @@
   }
   function openModal(title, help, submitLabel, build, submit, danger=false) {
     $("modal-title").textContent=title;$("modal-help").textContent=help;$("modal-body").replaceChildren();$("modal-error").textContent="";
+    $("modal-body").oninput=null;$("modal-body").onchange=null;
     $("confirm-modal").textContent=submitLabel;$("confirm-modal").className=danger?"danger":"primary";
     build($("modal-body")); modalSubmit=submit; $("modal").showModal();
   }
@@ -246,30 +256,70 @@
   async function save() {
     if(state.busy||!state.dirty)return;
     const assigned=new Set();for(const group of state.groups)for(const id of Object.keys(group.channels)){if(assigned.has(id))return notify(t("Un salon ne peut appartenir qu’à un seul groupe. Retirez-le de son groupe actuel avant de l’ajouter ailleurs."),true);assigned.add(id);}
-    if(state.demo){const current=selected()?.name;const data={...clone(state.data),groups:payload().groups.map(g=>({...g,original_name:g.name})),revision:uid()};storage.setItem("tradlinker.demo",JSON.stringify(data));applyData(data);state.selected=state.groups.find(g=>g.name===current)?.key;render();return notify(t("Démonstration enregistrée dans cet onglet. Aucun serveur Discord modifié."));}
+    if(state.demo){const current=selected()?.name;const data={...clone(state.data),groups:payload().groups.map(g=>({...g,original_name:g.name})),revision:uid()};storage.setItem(demoStorageKey(data.guild.id),JSON.stringify(data));applyData(data);state.selected=state.groups.find(g=>g.name===current)?.key;render();return notify(t("Démonstration enregistrée dans cet onglet. Aucun serveur Discord modifié."));}
     setBusy(true);
     try {const data=await api(`/guilds/${state.data.guild.id}/config`,{method:"PUT",body:JSON.stringify(payload())});const current=selected()?.name;applyData(data);state.selected=state.groups.find(g=>g.name===current)?.key||state.groups[0]?.key;render();notify(t("Configuration enregistrée. Les réglages sont actifs sur votre serveur."));}
     catch(error){notify(error.message+(error.status===409?" "+t("Copiez vos changements si nécessaire, puis annulez les modifications pour recharger la configuration actuelle."):error.status===401?" "+t("Reconnectez-vous avec Discord pour continuer."):""),true);}
     finally{setBusy(false);}
   }
-  function demoData() {
-    return {guild:{id:"demo",name:"Communauté TradLinker"},limits:{groups:10,channels_per_group:15},revision:"demo",languages:window.TRADLINKER_LANGUAGES,channels:[
+  function demoGuilds(){return [
+    {id:"demo",name:t("Démo : les trois bots"),bots:{tradlinker:true,tradassist:true,tradcoord:true}},
+    {id:"demo-free",name:t("Démo : serveur gratuit"),bots:{tradlinker:true,tradassist:true,tradcoord:true}},
+    {id:"demo-install",name:t("Démo : bots à installer"),bots:{tradlinker:false,tradassist:false,tradcoord:false}}
+  ];}
+  function demoStorageKey(id){return id==="demo"?"tradlinker.demo":"tradlinker.demo."+id;}
+  function demoData(id="demo") {
+    const guild=demoGuilds().find(item=>item.id===id)||demoGuilds()[0];
+    const data={guild,limits:{groups:id==="demo"?10:1,channels_per_group:id==="demo"?15:5},revision:"demo",languages:window.TRADLINKER_LANGUAGES,channels:[
       {id:"101",name:"discussion-fr",category:"LA COMMUNAUTÉ"},{id:"102",name:"general-en",category:"LA COMMUNAUTÉ"},{id:"103",name:"charla-es",category:"LA COMMUNAUTÉ"},{id:"104",name:"diskussion-de",category:"LA COMMUNAUTÉ"},{id:"105",name:"annonces-fr",category:"INFORMATIONS"},{id:"106",name:"announcements-en",category:"INFORMATIONS"},{id:"107",name:"aide-fr",category:"ENTRAIDE"},{id:"108",name:"help-en",category:"ENTRAIDE"},{id:"109",name:"chat-it",category:"LA COMMUNAUTÉ"},{id:"110",name:"chat-ja",category:"LA COMMUNAUTÉ"}
     ],groups:[{name:"Discussions",original_name:"Discussions",channels:{"101":"fr","102":"en","103":"es","104":"de"}},{name:"Annonces",original_name:"Annonces",channels:{"105":"fr","106":"en"}},{name:"Entraide",original_name:"Entraide",channels:{"107":"fr","108":"en"}}]};
+    if(id!=="demo")data.groups=data.groups.slice(0,1);
+    return data;
+  }
+  function restoreDemoData(data,id) {
+    const example=demoData(id);
+    // Scenario metadata can evolve independently of the visitor's saved edits.
+    // Keep saved groups and their revision while refreshing bot installation state.
+    return data&&typeof data==="object"&&!Array.isArray(data)?{...data,guild:example.guild}:example;
   }
   function showWorkspace(){ $("welcome").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;$("demo-banner").hidden=!state.demo; }
   function startDemo(reset=false,recover=true) {
-    state.demo=true;let data;
-    try {data=!reset&&JSON.parse(storage.getItem("tradlinker.demo"));}catch{}
-    data=data||demoData();$("server").replaceChildren(new Option(data.guild.name,"demo"));showWorkspace();applyData(data,{recover:recover&&!reset});
+    const id=demoGuilds().some(guild=>guild.id===$("server").value)?$("server").value:"demo";
+    state.demo=true;state.userId="demo";state.suite={user:{id:"demo",name:"Alex"},guilds:demoGuilds(),services:Object.fromEntries(["tradlinker","tradassist","tradcoord"].map(bot=>[bot,{available:true}]))};let data;
+    if(reset){for(const guild of demoGuilds())storage.removeItem(demoStorageKey(guild.id));window.TradLinkerSuite?.clearDrafts();}
+    try {data=!reset&&JSON.parse(storage.getItem(demoStorageKey(id)));}catch{}
+    data=restoreDemoData(data,id);$("server").replaceChildren(...demoGuilds().map(guild=>new Option(guild.name,guild.id)));$("server").value=id;state.tradlinkerReady=!!data.guild.bots?.tradlinker;showWorkspace();applyData(data,{recover:recover&&!reset});
   }
-  async function loadGuild(id,{recover=true}={}) {setBusy(true);try{applyData(await api(`/guilds/${id}/config`),{recover});}finally{setBusy(false);}}
+  async function loadGuild(id,{recover=true}={}) {
+    setBusy(true);
+    try {
+      if(state.demo){let data;try{data=JSON.parse(storage.getItem(demoStorageKey(id)));}catch{}data=restoreDemoData(data,id);state.tradlinkerReady=!!data.guild.bots?.tradlinker;applyData(data,{recover});return;}
+      const guild=state.suite?.guilds.find(item=>item.id===id);
+      state.tradlinkerReady=true;
+      if(guild && !guild.bots?.tradlinker) {
+        state.tradlinkerReady=false;
+        applyData({guild,revision:"unavailable",groups:[],channels:[],languages:window.TRADLINKER_LANGUAGES,limits:{groups:1,channels_per_group:5}},{preserveDraft:true});
+      } else {
+        try {let data;try{data=await api(state.suite?`/suite/guilds/${id}/tradlinker`:`/guilds/${id}/config`);}catch(error){if(!state.suite||error.status!==404)throw error;data=await api(`/guilds/${id}/config`);}applyData(data,{recover});}
+        catch(error) {
+          if(!state.suite)throw error;
+          state.tradlinkerReady=false;
+          applyData({guild:guild||{id,name:id},revision:"unavailable",groups:[],channels:[],languages:window.TRADLINKER_LANGUAGES,limits:{groups:1,channels_per_group:5}},{preserveDraft:true});
+        }
+      }
+    } finally {setBusy(false);}
+  }
   async function connect() {
-    const data=await api("/me");state.demo=false;state.userId=data.user?.id||null;$("server").replaceChildren(...data.guilds.map(g=>new Option(g.name,g.id)));
-    if(!data.guilds.length)throw new Error(t("Aucun serveur accessible : TradLinker doit être installé et vous devez avoir la permission Gérer les salons."));
+    let data;try{data=await api("/suite/me");}catch(error){if(error.status!==404)throw error;data=await api("/me");}
+    state.suite=data.services?data:null;
+    state.demo=false;state.userId=data.user?.id||null;$("server").replaceChildren(...data.guilds.map(g=>new Option(g.name,g.id)));
+    if(!data.guilds.length) {
+      if(!state.suite)throw new Error(t("Aucun serveur accessible : TradLinker doit être installé et vous devez avoir la permission Gérer les salons."));
+      state.data=null;showWorkspace();window.dispatchEvent(new CustomEvent("tradlinker:connected",{detail:data}));return;
+    }
     const requested=new URLSearchParams(location.search).get("guild")||storage.getItem("tradlinker.requested_guild");
     const target=data.guilds.find(g=>g.id===requested)?.id||data.guilds[0].id;
-    $("server").value=target;await loadGuild(target);showWorkspace();storage.removeItem("tradlinker.requested_guild");
+    $("server").value=target;await loadGuild(target);showWorkspace();storage.removeItem("tradlinker.requested_guild");window.dispatchEvent(new CustomEvent("tradlinker:connected",{detail:data}));
   }
   $("premium-refresh").onclick=()=>{
     if(state.demo || !state.data)return;
@@ -286,19 +336,31 @@
   $("server").onchange=async()=>{const next=$("server").value,previous=state.data.guild.id,oldDraft=draftKey();$("server").value=previous;const change=()=>{loadGuild(next).then(()=>{storage.removeItem(oldDraft);$("server").value=next;}).catch(e=>notify(e.message,true));};if(state.dirty)confirmAction(t("Changer de serveur ?"),t("Les modifications non enregistrées de ce serveur seront perdues."),t("Changer de serveur"),change);else change();};
   $("demo").onclick=()=>startDemo();$("reset-demo").onclick=()=>confirmAction(t("Réinitialiser la démonstration ?"),t("Les essais de cet onglet seront remplacés par les exemples de départ."),t("Réinitialiser"),()=>{storage.removeItem("tradlinker.demo");startDemo(true);});
   $("login").onclick=async()=>{if(!API.startsWith("https://"))return notify(t("L’adresse HTTPS du bot doit être configurée dans dashboard/config.js."),true);try{const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");const verifier=hex(crypto.getRandomValues(new Uint8Array(32)));const challenge=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));storage.setItem("tradlinker.login_verifier",verifier);storage.setItem("tradlinker.login_language",i18n.language);const guild=new URLSearchParams(location.search).get("guild");if(guild)storage.setItem("tradlinker.requested_guild",guild);location.assign(API+"/dashboard/auth/login?challenge="+challenge);}catch{notify(t("La connexion nécessite un navigateur récent et une page HTTPS."),true);}};
-  $("logout").onclick=()=>{const exit=async()=>{if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}storage.removeItem(draftKey());storage.removeItem("tradlinker.session");draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);state.token=null;state.userId=null;state.dirty=false;state.data=null;state.billing=null;++billingVersion;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(state.dirty)confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
-  window.addEventListener("tradlinker:languagechange",()=>{if($("modal").open)$("modal").close();$("notice").hidden=true;if(state.data)render();});
+  $("logout").onclick=()=>{const exit=async()=>{if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}window.TradLinkerSuite?.clearDrafts();storage.removeItem(draftKey());storage.removeItem("tradlinker.session");draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);state.token=null;state.userId=null;state.dirty=false;state.data=null;state.billing=null;state.suite=null;++billingVersion;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(state.dirty||window.TradLinkerSuite?.hasUnsavedChanges())confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
+  window.addEventListener("tradlinker:languagechange",()=>{
+    if($("modal").open)$("modal").close();$("notice").hidden=true;
+    if(state.demo){
+      // Translate demo labels in place: changing language must not reload the
+      // selected server, alter its revision or discard an unsaved draft.
+      const labels=new Map(demoGuilds().map(guild=>[guild.id,guild.name]));
+      for(const option of $("server").options)if(labels.has(option.value))option.textContent=labels.get(option.value);
+      for(const guild of state.suite?.guilds||[])if(labels.has(guild.id))guild.name=labels.get(guild.id);
+      if(state.data&&labels.has(state.data.guild.id))state.data.guild.name=labels.get(state.data.guild.id);
+    }
+    if(state.data)render();
+  });
   // Browsers may suppress beforeunload (notably on mobile). The tab-local
   // recovery copy is an additional safeguard, never a server-side save.
-  window.addEventListener("beforeunload",event=>{rememberDraft();if(state.dirty&&!confirmedNavigation){event.preventDefault();event.returnValue="";}});
+  window.addEventListener("beforeunload",event=>{rememberDraft();if((state.dirty||window.TradLinkerSuite?.hasUnsavedChanges())&&!confirmedNavigation){event.preventDefault();event.returnValue="";}});
   window.addEventListener("pagehide",rememberDraft);
   window.addEventListener("pageshow",()=>confirmedNavigation=false);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")rememberDraft();});
   document.addEventListener("click",event=>{
-    const link=event.target.closest?.("a[href]");if(!state.dirty||event.defaultPrevented||!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+    const link=event.target.closest?.("a[href]");if(!(state.dirty||window.TradLinkerSuite?.hasUnsavedChanges())||event.defaultPrevented||!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
     const next=new URL(link.href,location.href);if(next.origin===location.origin&&next.pathname===location.pathname&&next.search===location.search&&next.hash!==location.hash)return;
     event.preventDefault();confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),()=>leavePage(next.href));
   });
+  window.TradLinkerDashboard={state,api,t,storage,notify,make,clone,uid,openModal,confirmAction,leavePage,loadGuild,render,renderBilling,hasUnsavedChanges,billingDraftFingerprint,get draftSession(){return draftSession;}};
   (async()=>{
     const hash=new URLSearchParams(location.hash.slice(1));
     if(hash.has("ticket")){history.replaceState(null,"",location.pathname+location.search);try{const result=await api("/exchange",{method:"POST",body:JSON.stringify({ticket:hash.get("ticket"),verifier:storage.getItem("tradlinker.login_verifier")})});storage.removeItem("tradlinker.login_verifier");state.token=result.token;storage.setItem("tradlinker.session",result.token);draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);}catch(error){notify(error.message,true);return;}}
