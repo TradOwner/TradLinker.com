@@ -56,6 +56,15 @@ def asset_version(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
 
 
+def public_stylesheet() -> str:
+    # Keep one CSS source while avoiding a render-blocking request on public pages.
+    # Asset URLs in this stylesheet must be root-relative when used inline.
+    css = (ROOT / "css" / "styles.css").read_text(encoding="utf-8")
+    if re.search(r"</style", css, flags=re.IGNORECASE):
+        raise ValueError("Public stylesheet cannot contain an HTML style closing tag")
+    return f'<style id="public-styles">\n{css}\n</style>'
+
+
 def page_url(lang: str, page: str) -> str:
     slug = PAGE_SLUGS[page]
     return f"{BASE_URL}/{lang}/" + (f"{slug}/" if slug else "")
@@ -242,7 +251,6 @@ def render_layout(lang: dict, page: str, data: dict, body: str, languages: list[
     preload = '<link rel="preload" as="image" href="/image/Banniere.webp" type="image/webp" fetchpriority="high">' if page == "home" else ""
     body_class = ' class="legal-body"' if legal else ""
     robots = "noindex,follow" if legal else "index,follow,max-image-preview:large"
-    css_version = asset_version(ROOT / "css" / "styles.css")
     js_version = asset_version(ROOT / "js" / "script.js")
     return f'''<!doctype html>
 <html lang="{html.escape(lang['hreflang'])}" dir="{lang['dir']}">
@@ -273,7 +281,7 @@ def render_layout(lang: dict, page: str, data: dict, body: str, languages: list[
   <meta name="twitter:image" content="{BASE_URL}/image/og-tradlinker.jpg">
   {favicon_links()}
   {preload}
-  <link rel="stylesheet" href="/css/styles.css?v={css_version}">
+  {public_stylesheet()}
   <script defer src="/js/script.js?v={js_version}"></script>
   <script type="application/ld+json">{structured_data(lang, page, canonical, meta)}</script>
 </head>
@@ -440,7 +448,7 @@ def build_root(languages: list[dict]):
 
 def build_404(languages: list[dict]):
     links = "".join(f'<li><a href="/{x["code"]}/">{html.escape(x["nativeName"])}</a></li>' for x in languages if x.get("published"))
-    text = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | TradLinker</title>{favicon_links()}<link rel="stylesheet" href="/css/styles.css"></head><body><main class="app-main"><section class="section"><div class="container legal-container"><article class="legal-card"><h1>Page not found</h1><p>This page does not exist. Choose a language to return to TradLinker.</p><ul>{links}</ul></article></div></section></main></body></html>'''
+    text = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Page not found | TradLinker</title>{favicon_links()}{public_stylesheet()}</head><body><main class="app-main"><section class="section"><div class="container legal-container"><article class="legal-card"><h1>Page not found</h1><p>This page does not exist. Choose a language to return to TradLinker.</p><ul>{links}</ul></article></div></section></main></body></html>'''
     write_page(OUT / "404.html", text)
 
 

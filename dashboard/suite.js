@@ -110,8 +110,12 @@
       const meta=currentMetadata(bot);
       updateStatus(bot);
       if(bot==="tradlinker") {
-        $("tradlinker-panel").hidden=!meta.installed||!meta.available||!app.state.tradlinkerReady;
+        $("tradlinker-panel").hidden=!meta.installed||!meta.available||!app.state.tradlinkerReady||!app.state.tradlinkerLoaded;
         if($("tradlinker-panel").hidden)unavailable(bot,!meta.available?"Ce bot est temporairement indisponible.":!meta.installed?"Ce bot n’est pas présent sur ce serveur.":"Vous n’avez pas les autorisations nécessaires pour configurer ce bot.");
+        if(meta.installed&&meta.available&&app.state.tradlinkerReady&&!app.state.tradlinkerLoaded) {
+          $("bot-unavailable-panel").replaceChildren(make("p",t("Chargement…"),"suite-loading"));
+          app.ensureTradLinker();
+        }
       }
     }
     if(updateUrl) {const url=new URL(location.href);url.searchParams.set("bot",selectedBot);url.searchParams.delete("personal");if(personal)url.searchParams.set("personal","1");try{history.replaceState(null,"",url.pathname+url.search+url.hash);}catch{}}
@@ -433,6 +437,6 @@
   window.addEventListener("tradlinker:guild-loaded",initialize);
   window.addEventListener("tradlinker:languagechange",()=>{if(enabled())activate(active||"tradlinker",{updateUrl:false});});
   $("modal").addEventListener("close",()=>editor=null);
-  window.TradLinkerSuite={hasUnsavedChanges:()=>drafts.size>0,draftFingerprint:()=>JSON.stringify([...drafts]),clearDrafts,activate,loadPanel};
+  window.TradLinkerSuite={hasUnsavedChanges:()=>drafts.size>0,draftFingerprint:()=>JSON.stringify([...drafts]),clearDrafts,activate,loadPanel,get activeBot(){return active;}};
   initialize();
 })();

@@ -7,8 +7,8 @@
   const memory = new Map();
   const storage = {getItem(key){try{return sessionStorage.getItem(key)??memory.get(key)??null;}catch{return memory.get(key)??null;}},setItem(key,value){memory.set(key,value);try{sessionStorage.setItem(key,value);}catch{}},removeItem(key){memory.delete(key);try{sessionStorage.removeItem(key);}catch{}}};
   const API = (window.TRADLINKER_API || "").replace(/\/$/, "");
-  const state = {demo:false, token:storage.getItem("tradlinker.session"), userId:null, data:null, groups:[], selected:null, dirty:false, busy:false,billing:null,suite:null,tradlinkerReady:true};
-  let modalSubmit, noticeTimer, billingVersion=0;
+  const state = {demo:false, token:storage.getItem("tradlinker.session"), userId:null, data:null, groups:[], selected:null, dirty:false, busy:false,billing:null,suite:null,tradlinkerReady:true,tradlinkerLoaded:false};
+  let modalSubmit, noticeTimer, billingVersion=0,guildVersion=0,linkerPending=null,linkerSnapshot=null,linkerRecover=true;
   const make = (tag, text, cls) => {const el=document.createElement(tag); if(text!==undefined) el.textContent=text; if(cls) el.className=cls; return el;};
   const clone = value => JSON.parse(JSON.stringify(value));
   const uid = () => crypto.randomUUID();
@@ -25,10 +25,11 @@
     clearTimeout(noticeTimer); noticeTimer=setTimeout(()=>$("notice").hidden=true, error?10000:5000);
   }
   async function api(path, options={}) {
-    let response;try {response=await fetch(API+"/dashboard/api"+path, { ...options, headers:{"Content-Type":"application/json", ...(state.token?{"Authorization":"Bearer "+state.token}:{}), ...options.headers}, credentials:"omit", cache:"no-store"});} catch {throw new Error(t("Impossible de joindre le serveur. Vérifiez votre connexion et réessayez."));}
+    const requestToken=state.token;
+    let response;try {response=await fetch(API+"/dashboard/api"+path, { ...options, headers:{"Content-Type":"application/json", ...(requestToken?{"Authorization":"Bearer "+requestToken}:{}), ...options.headers}, credentials:"omit", cache:"no-store"});} catch {throw new Error(t("Impossible de joindre le serveur. Vérifiez votre connexion et réessayez."));}
     let result={}; try {result=await response.json();} catch {}
     if(!response.ok) {
-      if(response.status===401) {state.token=null; storage.removeItem("tradlinker.session");}
+      if(response.status===401&&state.token===requestToken) {state.token=null; storage.removeItem("tradlinker.session");}
       const suiteMessages={config_conflict:"La configuration a été modifiée ailleurs. Rechargez-la avant d’enregistrer.",manage_guild_required:"La permission Gérer le serveur est requise.",invalid_config:"Les réglages ne sont pas valides.",channel_unavailable:"Un salon est introuvable ou ses permissions sont insuffisantes.",backup_failed:"La sauvegarde n’a pas pu être confirmée. Rechargez la configuration avant de réessayer.",records_unavailable:"Ce service est temporairement indisponible. Réessayez.",bot_unavailable:"Ce service est temporairement indisponible. Réessayez.",suite_unavailable:"Ce service est temporairement indisponible. Réessayez.",invalid_request:"La demande n’est pas valide.",forbidden:"Vous n’avez pas les permissions nécessaires pour ce réglage.",unsupported_action:"Cette action n’est pas disponible."};
       for(const [code,alias] of Object.entries({revision_conflict:"config_conflict",persistence_failed:"backup_failed",discord_action_failed:"backup_failed",unavailable:"suite_unavailable",channel_forbidden:"channel_unavailable",role_forbidden:"forbidden",invalid_groups:"invalid_config",coordination_limit:"invalid_config",invalid_request_id:"invalid_request",unknown_action:"unsupported_action",not_found:"config_conflict",message_forbidden:"forbidden"}))suiteMessages[code]=suiteMessages[alias];
       suiteMessages.premium_required="Un accès Premium est nécessaire pour configurer TradCoord.";suiteMessages.job_busy="Traitement en cours…";
@@ -43,11 +44,18 @@
     $("workspace").inert=busy;
     renderSave();
   }
-  function draftKey() {return state.data?"tradlinker.draft."+(state.demo?"demo":draftSession+"."+(state.userId||"session"))+"."+state.data.guild.id:null;}
+  function draftKey(id=state.data?.guild.id) {return id?"tradlinker.draft."+(state.demo?"demo":draftSession+"."+(state.userId||"session"))+"."+id:null;}
   function rememberDraft() {
     const key=draftKey();if(!key||!state.dirty)return;
     storage.setItem(key,JSON.stringify({...payload(),selectedName:selected()?.name}));
   }
+  function deferredLinkerDraft(id=state.data?.guild.id) {
+    if(!id||id===state.data?.guild.id&&state.tradlinkerLoaded&&state.tradlinkerReady)return null;
+    let draft;try{draft=JSON.parse(storage.getItem(draftKey(id)));}catch{}
+    return draft&&typeof draft.revision==="string"&&Array.isArray(draft.groups)?draft:null;
+  }
+  function otherLinkerDrafts() {return (state.suite?.guilds||[]).filter(guild=>guild.id!==state.data?.guild.id).flatMap(guild=>{const draft=deferredLinkerDraft(guild.id);return draft?[{guild: guild.id,draft}]:[];});}
+  function hasLinkerChanges() {return state.dirty||!!deferredLinkerDraft();}
   function restoreDraft() {
     const key=draftKey();if(!key)return false;
     let draft;try{draft=JSON.parse(storage.getItem(key));}catch{}
@@ -72,12 +80,12 @@
     document.querySelector(".savebar").classList.toggle("dirty",state.dirty);
     $("save").textContent=state.busy?t("Enregistrement…"):t("Enregistrer les modifications");
   }
-  function applyData(data,{recover=false,preserveDraft=false}={}) {
+  function applyData(data,{recover=false,preserveDraft=false,billing=true}={}) {
     if(!data.polls&&state.data?.guild.id===data.guild.id&&state.data.polls)data={...data,polls:state.data.polls};
     state.data=data; state.groups=data.groups.map(g=>({...clone(g),key:uid()})); state.selected=state.groups[0]?.key||null; state.dirty=false;
     if(recover)restoreDraft();else if(!preserveDraft)storage.removeItem(draftKey());
     $("group-search").value=""; $("channel-search").value=""; render();
-    loadBilling(data.guild.id);
+    if(billing)loadBilling(data.guild.id);
     window.dispatchEvent(new CustomEvent("tradlinker:guild-loaded",{detail:{guild:data.guild}}));
   }
   function render() {
@@ -123,8 +131,8 @@
   function billingButton(label,action,style="primary") {
     const button=make("button",t(label),style);button.type="button";button.disabled=!!state.billing?.pending;button.onclick=action;return button;
   }
-  function hasUnsavedChanges(){return state.dirty||!!window.TradLinkerSuite?.hasUnsavedChanges();}
-  function billingDraftFingerprint(){return JSON.stringify({linker:state.dirty?payload():null,suite:window.TradLinkerSuite?.draftFingerprint()||null});}
+  function hasUnsavedChanges(){return hasLinkerChanges()||otherLinkerDrafts().length>0||!!window.TradLinkerSuite?.hasUnsavedChanges();}
+  function billingDraftFingerprint(){return JSON.stringify({linker:state.dirty?payload():deferredLinkerDraft(),otherLinker:otherLinkerDrafts(),suite:window.TradLinkerSuite?.draftFingerprint()||null});}
   function renderBilling() {
     const billing=state.billing;
     $("premium-refresh").disabled=state.demo || !!billing?.pending || !!billing?.loading;
@@ -284,33 +292,63 @@
   }
   function showWorkspace(){ $("welcome").hidden=true;$("workspace").hidden=false;$("logout").hidden=false;$("demo-banner").hidden=!state.demo; }
   function startDemo(reset=false,recover=true) {
+    ++guildVersion;linkerPending=null;linkerSnapshot=null;state.tradlinkerLoaded=true;setBusy(false);
     const id=demoGuilds().some(guild=>guild.id===$("server").value)?$("server").value:"demo";
     state.demo=true;state.userId="demo";state.suite={user:{id:"demo",name:"Alex"},guilds:demoGuilds(),services:Object.fromEntries(["tradlinker","tradassist","tradcoord"].map(bot=>[bot,{available:true}]))};let data;
     if(reset){for(const guild of demoGuilds())storage.removeItem(demoStorageKey(guild.id));window.TradLinkerSuite?.clearDrafts();}
     try {data=!reset&&JSON.parse(storage.getItem(demoStorageKey(id)));}catch{}
     data=restoreDemoData(data,id);$("server").replaceChildren(...demoGuilds().map(guild=>new Option(guild.name,guild.id)));$("server").value=id;state.tradlinkerReady=!!data.guild.bots?.tradlinker;showWorkspace();applyData(data,{recover:recover&&!reset});
   }
+  function guildPlaceholder(guild) {return {guild,revision:"unavailable",groups:[],channels:[],languages:window.TRADLINKER_LANGUAGES,limits:{groups:1,channels_per_group:5}};}
+  function selectedBot() {const params=new URLSearchParams(location.search);return window.TradLinkerSuite?.activeBot||(params.get("personal")==="1"?"personal":params.get("bot"));}
+  function linkerContext(id,version,token,user,session,expired=false) {return guildVersion===version&&state.data?.guild.id===id&&(state.token===token||expired&&!state.token)&&state.userId===user&&draftSession===session&&!state.demo;}
+  function applyLinkerSnapshot() {
+    // A read started on Linker can finish while a companion editor is open.
+    // Keep its result until Linker is selected again; applying it here would
+    // reinitialize the suite and detach that editor from its draft.
+    if(!linkerSnapshot||window.TradLinkerSuite?.activeBot&&window.TradLinkerSuite.activeBot!=="tradlinker")return;
+    state.tradlinkerReady=linkerSnapshot.ready;state.tradlinkerLoaded=true;
+    applyData(linkerSnapshot.data,linkerSnapshot.ready?{recover:linkerRecover,billing:false}:{preserveDraft:true,billing:false});
+  }
+  async function ensureTradLinker() {
+    if(state.demo||!state.suite||state.tradlinkerLoaded||!state.data)return;
+    if(linkerSnapshot){applyLinkerSnapshot();return;}
+    if(linkerPending)return linkerPending;
+    const id=state.data.guild.id,guild=state.data.guild,version=guildVersion,token=state.token,user=state.userId,session=draftSession;
+    const task=(async()=>{
+      await Promise.resolve();
+      let data,ready=true,expired=false;
+      try {try{data=await api(`/suite/guilds/${id}/tradlinker`);}catch(error){if(error.status!==404)throw error;data=await api(`/guilds/${id}/config`);}}
+      catch(error) {ready=false;expired=error.status===401;data=guildPlaceholder(guild);}
+      if(!linkerContext(id,version,token,user,session,expired))return;
+      linkerSnapshot={data,ready};applyLinkerSnapshot();
+    })();
+    linkerPending=task;
+    try {await task;}finally{if(linkerPending===task)linkerPending=null;}
+  }
   async function loadGuild(id,{recover=true}={}) {
+    const version=++guildVersion,token=state.token,user=state.userId,session=draftSession;
+    linkerPending=null;linkerSnapshot=null;linkerRecover=recover;state.tradlinkerLoaded=false;
     setBusy(true);
     try {
-      if(state.demo){let data;try{data=JSON.parse(storage.getItem(demoStorageKey(id)));}catch{}data=restoreDemoData(data,id);state.tradlinkerReady=!!data.guild.bots?.tradlinker;applyData(data,{recover});return;}
+      if(state.demo){let data;try{data=JSON.parse(storage.getItem(demoStorageKey(id)));}catch{}data=restoreDemoData(data,id);state.tradlinkerReady=!!data.guild.bots?.tradlinker;state.tradlinkerLoaded=true;applyData(data,{recover});return;}
       const guild=state.suite?.guilds.find(item=>item.id===id);
       state.tradlinkerReady=true;
-      if(guild && !guild.bots?.tradlinker) {
-        state.tradlinkerReady=false;
-        applyData({guild,revision:"unavailable",groups:[],channels:[],languages:window.TRADLINKER_LANGUAGES,limits:{groups:1,channels_per_group:5}},{preserveDraft:true});
+      if(state.suite) {
+        state.tradlinkerReady=!!guild?.bots?.tradlinker;state.tradlinkerLoaded=!state.tradlinkerReady;
+        applyData(guildPlaceholder(guild||{id,name:id}),{preserveDraft:true});
+        if(!["tradassist","tradcoord","personal"].includes(selectedBot()))await ensureTradLinker();
       } else {
-        try {let data;try{data=await api(state.suite?`/suite/guilds/${id}/tradlinker`:`/guilds/${id}/config`);}catch(error){if(!state.suite||error.status!==404)throw error;data=await api(`/guilds/${id}/config`);}applyData(data,{recover});}
-        catch(error) {
-          if(!state.suite)throw error;
-          state.tradlinkerReady=false;
-          applyData({guild:guild||{id,name:id},revision:"unavailable",groups:[],channels:[],languages:window.TRADLINKER_LANGUAGES,limits:{groups:1,channels_per_group:5}},{preserveDraft:true});
-        }
+        const data=await api(`/guilds/${id}/config`);
+        if(guildVersion!==version||state.token!==token||state.userId!==user||draftSession!==session||state.demo)return;
+        state.tradlinkerLoaded=true;applyData(data,{recover});
       }
-    } finally {setBusy(false);}
+    } finally {if(guildVersion===version)setBusy(false);}
   }
   async function connect() {
+    const version=++guildVersion,token=state.token,session=draftSession;
     let data;try{data=await api("/suite/me");}catch(error){if(error.status!==404)throw error;data=await api("/me");}
+    if(guildVersion!==version||state.token!==token||draftSession!==session)return;
     state.suite=data.services?data:null;
     state.demo=false;state.userId=data.user?.id||null;$("server").replaceChildren(...data.guilds.map(g=>new Option(g.name,g.id)));
     if(!data.guilds.length) {
@@ -319,12 +357,14 @@
     }
     const requested=new URLSearchParams(location.search).get("guild")||storage.getItem("tradlinker.requested_guild");
     const target=data.guilds.find(g=>g.id===requested)?.id||data.guilds[0].id;
-    $("server").value=target;await loadGuild(target);showWorkspace();storage.removeItem("tradlinker.requested_guild");window.dispatchEvent(new CustomEvent("tradlinker:connected",{detail:data}));
+    $("server").value=target;const loading=loadGuild(target),loadedVersion=guildVersion;await loading;
+    if(guildVersion!==loadedVersion||state.token!==token||draftSession!==session||state.demo||state.data?.guild.id!==target)return;
+    showWorkspace();storage.removeItem("tradlinker.requested_guild");window.dispatchEvent(new CustomEvent("tradlinker:connected",{detail:data}));
   }
   $("premium-refresh").onclick=()=>{
     if(state.demo || !state.data)return;
     const refresh=()=>loadGuild(state.data.guild.id,{recover:false}).catch(error=>notify(error.message,true));
-    if(state.dirty)confirmAction(t("Annuler vos modifications ?"),t("Les changements non enregistrés seront perdus et la configuration sera rechargée."),t("Recharger"),refresh);
+    if(hasLinkerChanges())confirmAction(t("Annuler vos modifications ?"),t("Les changements non enregistrés seront perdus et la configuration sera rechargée."),t("Recharger"),refresh);
     else refresh();
   };
   $("modal-form").onsubmit=event=>{event.preventDefault();try{if(modalSubmit())$("modal").close();}catch(error){$("modal-error").textContent=error.message;}};
@@ -333,10 +373,10 @@
   $("delete-group").onclick=()=>{const group=selected();confirmAction(t("Supprimer ce groupe ?"),t("Le groupe « {name} » et ses liaisons seront retirés à l’enregistrement. Les salons Discord eux-mêmes seront conservés.",{name:group.name}),t("Supprimer le groupe"),()=>{state.groups=state.groups.filter(g=>g!==group);state.selected=state.groups[0]?.key||null;markDirty();},true);};
   $("add-channel").onclick=addChannels;$("group-search").oninput=$("channel-search").oninput=render;$("save").onclick=save;
   $("discard").onclick=()=>confirmAction(t("Annuler vos modifications ?"),t("Les changements non enregistrés seront perdus et la configuration sera rechargée."),t("Recharger"),()=>{if(state.demo)startDemo(false,false);else loadGuild(state.data.guild.id,{recover:false}).catch(e=>notify(e.message,true));});
-  $("server").onchange=async()=>{const next=$("server").value,previous=state.data.guild.id,oldDraft=draftKey();$("server").value=previous;const change=()=>{loadGuild(next).then(()=>{storage.removeItem(oldDraft);$("server").value=next;}).catch(e=>notify(e.message,true));};if(state.dirty)confirmAction(t("Changer de serveur ?"),t("Les modifications non enregistrées de ce serveur seront perdues."),t("Changer de serveur"),change);else change();};
+  $("server").onchange=async()=>{const next=$("server").value,previous=state.data.guild.id,oldDraft=state.dirty?draftKey():null;$("server").value=previous;const change=()=>{loadGuild(next).then(()=>{if(oldDraft)storage.removeItem(oldDraft);$("server").value=next;}).catch(e=>notify(e.message,true));};if(state.dirty)confirmAction(t("Changer de serveur ?"),t("Les modifications non enregistrées de ce serveur seront perdues."),t("Changer de serveur"),change);else change();};
   $("demo").onclick=()=>startDemo();$("reset-demo").onclick=()=>confirmAction(t("Réinitialiser la démonstration ?"),t("Les essais de cet onglet seront remplacés par les exemples de départ."),t("Réinitialiser"),()=>{storage.removeItem("tradlinker.demo");startDemo(true);});
   $("login").onclick=async()=>{if(!API.startsWith("https://"))return notify(t("L’adresse HTTPS du bot doit être configurée dans dashboard/config.js."),true);try{const hex=bytes=>Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");const verifier=hex(crypto.getRandomValues(new Uint8Array(32)));const challenge=hex(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier))));storage.setItem("tradlinker.login_verifier",verifier);storage.setItem("tradlinker.login_language",i18n.language);const guild=new URLSearchParams(location.search).get("guild");if(guild)storage.setItem("tradlinker.requested_guild",guild);location.assign(API+"/dashboard/auth/login?challenge="+challenge);}catch{notify(t("La connexion nécessite un navigateur récent et une page HTTPS."),true);}};
-  $("logout").onclick=()=>{const exit=async()=>{if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}window.TradLinkerSuite?.clearDrafts();storage.removeItem(draftKey());storage.removeItem("tradlinker.session");draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);state.token=null;state.userId=null;state.dirty=false;state.data=null;state.billing=null;state.suite=null;++billingVersion;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(state.dirty||window.TradLinkerSuite?.hasUnsavedChanges())confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
+  $("logout").onclick=()=>{const exit=async()=>{++guildVersion;linkerPending=null;linkerSnapshot=null;state.tradlinkerLoaded=false;setBusy(false);if(!state.demo&&state.token){try{await api("/logout",{method:"POST"});}catch{}}window.TradLinkerSuite?.clearDrafts();storage.removeItem(draftKey());storage.removeItem("tradlinker.session");draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);state.token=null;state.userId=null;state.dirty=false;state.data=null;state.billing=null;state.suite=null;++billingVersion;$("workspace").hidden=true;$("welcome").hidden=false;$("logout").hidden=true;};if(hasUnsavedChanges())confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),exit);else exit();};
   window.addEventListener("tradlinker:languagechange",()=>{
     if($("modal").open)$("modal").close();$("notice").hidden=true;
     if(state.demo){
@@ -351,16 +391,16 @@
   });
   // Browsers may suppress beforeunload (notably on mobile). The tab-local
   // recovery copy is an additional safeguard, never a server-side save.
-  window.addEventListener("beforeunload",event=>{rememberDraft();if((state.dirty||window.TradLinkerSuite?.hasUnsavedChanges())&&!confirmedNavigation){event.preventDefault();event.returnValue="";}});
+  window.addEventListener("beforeunload",event=>{rememberDraft();if(hasUnsavedChanges()&&!confirmedNavigation){event.preventDefault();event.returnValue="";}});
   window.addEventListener("pagehide",rememberDraft);
   window.addEventListener("pageshow",()=>confirmedNavigation=false);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden")rememberDraft();});
   document.addEventListener("click",event=>{
-    const link=event.target.closest?.("a[href]");if(!(state.dirty||window.TradLinkerSuite?.hasUnsavedChanges())||event.defaultPrevented||!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
+    const link=event.target.closest?.("a[href]");if(!hasUnsavedChanges()||event.defaultPrevented||!link||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||link.hasAttribute("download")||(link.target&&link.target!=="_self"))return;
     const next=new URL(link.href,location.href);if(next.origin===location.origin&&next.pathname===location.pathname&&next.search===location.search&&next.hash!==location.hash)return;
     event.preventDefault();confirmAction(t("Quitter la configuration ?"),t("Les modifications non enregistrées seront perdues."),t("Quitter"),()=>leavePage(next.href));
   });
-  window.TradLinkerDashboard={state,api,t,storage,notify,make,clone,uid,openModal,confirmAction,leavePage,loadGuild,render,renderBilling,hasUnsavedChanges,billingDraftFingerprint,get draftSession(){return draftSession;}};
+  window.TradLinkerDashboard={state,api,t,storage,notify,make,clone,uid,openModal,confirmAction,leavePage,loadGuild,ensureTradLinker,render,renderBilling,hasUnsavedChanges,billingDraftFingerprint,get draftSession(){return draftSession;}};
   (async()=>{
     const hash=new URLSearchParams(location.hash.slice(1));
     if(hash.has("ticket")){history.replaceState(null,"",location.pathname+location.search);try{const result=await api("/exchange",{method:"POST",body:JSON.stringify({ticket:hash.get("ticket"),verifier:storage.getItem("tradlinker.login_verifier")})});storage.removeItem("tradlinker.login_verifier");state.token=result.token;storage.setItem("tradlinker.session",result.token);draftSession=uid();storage.setItem("tradlinker.draft_session",draftSession);}catch(error){notify(error.message,true);return;}}
