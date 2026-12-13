@@ -7,7 +7,7 @@
   const bots=["tradlinker","tradassist","tradcoord","personal"];
   const names={tradlinker:"TradLinker",tradassist:"TradAssist",tradcoord:"TradCoord",personal:"Platinium"};
   const applicationIds={tradlinker:"1323028790770798673",tradassist:"1419765128597078218",tradcoord:"1326539242590961746"};
-  const snapshots=new Map(),pending=new Map(),drafts=new Map(),jobs=new Map();
+  const snapshots=new Map(),pending=new Map(),drafts=new Map(),jobs=new Map(),confirmedPresence=new Map();
   let active=null,identity=null,generation=0,platinumBilling=null,platinumVersion=0,editor=null;
   let demoPlatinum=storage.getItem("tradlinker.demo.platinum")==="1";
 
@@ -38,7 +38,7 @@
   }
   function forget(key) {drafts.delete(key);storage.removeItem(key);storage.setItem(registryKey(),JSON.stringify([...drafts.keys()]));}
   function forgetWhere(prefix) {for(const key of [...drafts.keys()])if(key.startsWith(prefix))forget(key);}
-  function clearDrafts() {for(const key of [...drafts.keys()])storage.removeItem(key);drafts.clear();storage.removeItem(registryKey());identity=null;snapshots.clear();pending.clear();jobs.clear();editor=null;++generation;++platinumVersion;}
+  function clearDrafts() {for(const key of [...drafts.keys()])storage.removeItem(key);drafts.clear();storage.removeItem(registryKey());identity=null;snapshots.clear();pending.clear();jobs.clear();confirmedPresence.clear();editor=null;++generation;++platinumVersion;}
   function markEditor(event) {
     if(event?.target?.type==="search")return;
     if(!editor)return;
@@ -50,7 +50,26 @@
   function currentMetadata(bot) {
     const guild=app.state.suite?.guilds.find(item=>item.id===guildId());
     if(app.state.demo)return {installed:guild?.bots?.[bot]!==false,available:true};
+    const key=snapshotKey(bot,guildId());
+    if(confirmedPresence.has(key))return {installed:confirmedPresence.get(key),available:true};
     return {installed:!!guild?.bots?.[bot],available:app.state.suite?.services?.[bot]?.available!==false};
+  }
+  function confirmPresence(bot,id,installed) {
+    confirmedPresence.set(snapshotKey(bot,id),installed);
+    const guild=app.state.suite?.guilds.find(item=>item.id===id);
+    if(guild)guild.bots={...guild.bots,[bot]:installed};
+    // A successful read resolves this server only. Other servers can still have
+    // unknown membership after the initial service-wide presence check failed.
+    if(context(bot,id))updateStatus(bot);
+  }
+  function updateStatus(bot) {
+    const meta=currentMetadata(bot);
+    $("suite-status").textContent=names[bot]+" · "+t(!meta.available?"Indisponible":!meta.installed?"Non installé":"Installé");
+  }
+  function absentConfiguration(bot,error) {
+    // Both peers use these exact 404 codes only when their guild is absent.
+    // The same Assist code with 5xx means startup/Discord failure, not absence.
+    return error.status===404&&(error.suiteCode==="not_installed"||bot==="tradassist"&&error.suiteCode==="bot_unavailable"||bot==="tradcoord"&&error.suiteCode==="bot_absent");
   }
   function invitation(bot,id=null) {
     const url=new URL("https://discord.com/oauth2/authorize");
@@ -89,7 +108,7 @@
     const heading=document.querySelector(".page-heading");heading.querySelector(".eyebrow").textContent=personal?"TradAssist":t("VOTRE COMMUNAUTÉ, CONNECTÉE");heading.querySelector("h1").textContent=t(personal?"TradAssist pour vous":"Vos bots, au même endroit");heading.querySelector("p").textContent=t(personal?"Platinium est lié à votre compte Discord et vous accompagne sur vos serveurs et en messages privés.":"Choisissez un bot pour retrouver ses réglages et ses limites.");
     if(bot!=="personal") {
       const meta=currentMetadata(bot);
-      $("suite-status").textContent=names[bot]+" · "+t(!meta.available?"Indisponible":!meta.installed?"Non installé":"Installé");
+      updateStatus(bot);
       if(bot==="tradlinker") {
         $("tradlinker-panel").hidden=!meta.installed||!meta.available||!app.state.tradlinkerReady;
         if($("tradlinker-panel").hidden)unavailable(bot,!meta.available?"Ce bot est temporairement indisponible.":!meta.installed?"Ce bot n’est pas présent sur ce serveur.":"Vous n’avez pas les autorisations nécessaires pour configurer ce bot.");
@@ -101,7 +120,7 @@
   function initialize() {
     if(!enabled())return;
     const next=(app.state.demo?"demo":app.state.userId)+":"+app.draftSession;
-    if(next!==identity) {identity=next;snapshots.clear();pending.clear();jobs.clear();platinumBilling=null;++generation;loadDrafts();if(drafts.size)notify(t("Vos brouillons ont été conservés dans cet onglet. Rouvrez le formulaire pour continuer."));}
+    if(next!==identity) {identity=next;snapshots.clear();pending.clear();jobs.clear();confirmedPresence.clear();platinumBilling=null;++generation;loadDrafts();if(drafts.size)notify(t("Vos brouillons ont été conservés dans cet onglet. Rouvrez le formulaire pour continuer."));}
     const params=new URLSearchParams(location.search),requested=params.get("personal")==="1"?"personal":params.get("bot");
     const guild=app.state.suite?.guilds.find(item=>item.id===guildId());
     const firstBot=["tradlinker","tradassist","tradcoord"].find(bot=>guild?.bots?.[bot])||"tradlinker";
@@ -112,8 +131,10 @@
     const key=snapshotKey(bot,id),ownGeneration=generation;
     if(bot!=="personal") {
       const meta=currentMetadata(bot);
-      if(!meta.available)return unavailable(bot,"Ce bot est temporairement indisponible.");
-      if(!meta.installed)return unavailable(bot,"Ce bot n’est pas présent sur ce serveur.");
+      // An unavailable presence check leaves membership unknown, not absent.
+      // Try the authorized configuration read so a recovered bot is usable
+      // without another login; retries never replay a configuration mutation.
+      if(meta.available&&!meta.installed)return unavailable(bot,"Ce bot n’est pas présent sur ce serveur.");
     }
     if(!force&&snapshots.has(key))return renderPanel(bot,snapshots.get(key));
     if(pending.has(key))return pending.get(key);
@@ -123,9 +144,16 @@
       try {
         const result=app.state.demo?demoSnapshot(bot,id):await api(bot==="personal"?"/suite/personal":`/suite/guilds/${id}/${bot}`);
         if(ownGeneration!==generation)return;
+        if(bot!=="personal"&&!app.state.demo)confirmPresence(bot,id,true);
         snapshots.set(key,result);
         if(bot==="personal"?active==="personal":context(bot,id))renderPanel(bot,result);
-      }catch(error){if(ownGeneration===generation&&(bot==="personal"?active==="personal":context(bot,id))) {panel.replaceChildren();const block=card(names[bot]);block.append(make("p",error.message,"error"),button("Réessayer",()=>loadPanel(bot,true)));panel.append(block);}}
+      }catch(error){
+        if(ownGeneration!==generation)return;
+        if(bot!=="personal"&&absentConfiguration(bot,error)) {
+          confirmPresence(bot,id,false);snapshots.delete(key);
+          if(context(bot,id))unavailable(bot,"Ce bot n’est pas présent sur ce serveur.");
+        }else if(bot==="personal"?active==="personal":context(bot,id)) {panel.replaceChildren();const block=card(names[bot]);block.append(make("p",error.message,"error"),button("Réessayer",()=>loadPanel(bot,true)));panel.append(block);}
+      }
       finally{if(pending.get(key)===task)pending.delete(key);}
     })();pending.set(key,task);return task;
   }
