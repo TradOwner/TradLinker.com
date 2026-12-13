@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 منشورات متعددة اللغات مع زر ترجمة</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — ينشئ منشورًا (نص + حتى 5 مرفقات) مع زر <em>Translate</em></li>
-<li><code>/2-multilang_post_edit</code> — يعدل منشورًا موجودًا للبوت (نص + استبدال اختياري للمرفقات)</li>
-<li>يمكن استخدامه على الخوادم وفي الرسائل الخاصة والقنوات الخاصة</li>
+<li><code>/2-multilang_post action:create</code> — ينشئ منشورًا (نص + حتى 5 مرفقات) مع زر <em>Translate</em></li>
+<li><code>/2-multilang_post action:edit</code> — يعدل منشورًا موجودًا للبوت (نص + استبدال اختياري للمرفقات)</li>
+<li>أمر للخادم فقط (لا يعمل في الرسائل الخاصة)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 الترجمة عبر تفاعلات الأعلام</h3>
 <ul class="feature-list compact">
 <li>ميزة للخادم فقط: يتفاعل الأعضاء بعلم معروف للحصول على ترجمة مؤقتة</li>
-<li><code>/5-flagreact set_delay</code> — يحدد مهلة الحذف التلقائي (من 5 إلى 300 ثانية)</li>
-<li><code>/5-flagreact show</code> — يعرض المهلة الحالية</li>
-<li><code>/5-flagreact list_flags</code> — يسرد الأعلام المعروفة</li>
+<li><code>/5-flagreact set_up action:configure</code> — يحدد مهلة الحذف التلقائي (من 5 إلى 300 ثانية)</li>
+<li><code>/5-flagreact set_up action:view</code> — يعرض المهلة الحالية</li>
+<li><code>/5-flagreact supported_flags action:view</code> — يسرد الأعلام المعروفة</li>
 </ul>
-<p class="detail-note">الإعداد <code>set_delay</code>: أمر خادم يتطلب <em>إدارة الخادم</em> أو صلاحيات المسؤول.</p>
+<p class="detail-note">الإعداد <code>/5-flagreact set_up action:configure</code>: أمر خادم يتطلب <em>إدارة الخادم</em> أو صلاحيات المسؤول.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 اشتراك المستخدم</h3>

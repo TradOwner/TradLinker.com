@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Post multilingue con pulsante Translate</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — crea un post (testo + fino a 5 allegati) con un pulsante <em>Translate</em></li>
-<li><code>/2-multilang_post_edit</code> — modifica un post esistente del bot (testo + sostituzione opzionale degli allegati)</li>
-<li>Può essere usato su server, nei DM e nei canali privati</li>
+<li><code>/2-multilang_post action:create</code> — crea un post (testo + fino a 5 allegati) con un pulsante <em>Translate</em></li>
+<li><code>/2-multilang_post action:edit</code> — modifica un post esistente del bot (testo + sostituzione opzionale degli allegati)</li>
+<li>Comando solo server (niente DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Traduzione tramite reazioni con bandiere</h3>
 <ul class="feature-list compact">
 <li>Funzione solo server: i membri reagiscono con una bandiera riconosciuta per ottenere una traduzione temporanea</li>
-<li><code>/5-flagreact set_delay</code> — imposta il ritardo di eliminazione automatica (da 5 a 300 s)</li>
-<li><code>/5-flagreact show</code> — mostra il ritardo attuale</li>
-<li><code>/5-flagreact list_flags</code> — elenca le bandiere riconosciute</li>
+<li><code>/5-flagreact set_up action:configure</code> — imposta il ritardo di eliminazione automatica (da 5 a 300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — mostra il ritardo attuale</li>
+<li><code>/5-flagreact supported_flags action:view</code> — elenca le bandiere riconosciute</li>
 </ul>
-<p class="detail-note">Impostazione <code>set_delay</code>: comando server che richiede <em>Gestisci server</em> o autorizzazioni da amministratore.</p>
+<p class="detail-note">Impostazione <code>/5-flagreact set_up action:configure</code>: comando server che richiede <em>Gestisci server</em> o autorizzazioni da amministratore.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Abbonamento utente</h3>

@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Publicações multilingues com botão Translate</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — cria uma publicação (texto + até 5 anexos) com um botão <em>Translate</em></li>
-<li><code>/2-multilang_post_edit</code> — edita uma publicação existente do bot (texto + substituição opcional de anexos)</li>
-<li>Pode ser utilizado em servidores, DMs e canais privados</li>
+<li><code>/2-multilang_post action:create</code> — cria uma publicação (texto + até 5 anexos) com um botão <em>Translate</em></li>
+<li><code>/2-multilang_post action:edit</code> — edita uma publicação existente do bot (texto + substituição opcional de anexos)</li>
+<li>Comando apenas para servidores (sem DMs)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Tradução através de reações com bandeiras</h3>
 <ul class="feature-list compact">
 <li>Funcionalidade apenas para servidores: os membros reagem com uma bandeira reconhecida para obter uma tradução temporária</li>
-<li><code>/5-flagreact set_delay</code> — define o atraso de eliminação automática (5 a 300 s)</li>
-<li><code>/5-flagreact show</code> — mostra o atraso atual</li>
-<li><code>/5-flagreact list_flags</code> — lista as bandeiras reconhecidas</li>
+<li><code>/5-flagreact set_up action:configure</code> — define o atraso de eliminação automática (5 a 300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — mostra o atraso atual</li>
+<li><code>/5-flagreact supported_flags action:view</code> — lista as bandeiras reconhecidas</li>
 </ul>
-<p class="detail-note">Definição <code>set_delay</code>: comando de servidor que requer <em>Manage Servidor</em> ou permissões de administrador.</p>
+<p class="detail-note">Definição <code>/5-flagreact set_up action:configure</code>: comando de servidor que requer <em>Manage Servidor</em> ou permissões de administrador.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Subscrição de utilizador</h3>

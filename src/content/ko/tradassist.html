@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 번역 버튼이 있는 다국어 게시물</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — 텍스트와 최대 5개 첨부 파일을 포함하고 <em>Translate</em> 버튼이 있는 게시물 생성</li>
-<li><code>/2-multilang_post_edit</code> — 기존 봇 게시물 편집(텍스트 + 선택적 첨부 파일 교체)</li>
-<li>서버, DM, 비공개 채널에서 사용 가능</li>
+<li><code>/2-multilang_post action:create</code> — 텍스트와 최대 5개 첨부 파일을 포함하고 <em>Translate</em> 버튼이 있는 게시물 생성</li>
+<li><code>/2-multilang_post action:edit</code> — 기존 봇 게시물 편집(텍스트 + 선택적 첨부 파일 교체)</li>
+<li>서버 전용 명령(DM 불가)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 국기 반응을 통한 번역</h3>
 <ul class="feature-list compact">
 <li>서버 전용 기능: 멤버가 인식되는 국기로 반응하면 임시 번역을 받습니다</li>
-<li><code>/5-flagreact set_delay</code> — 자동 삭제 지연 시간 설정(5~300초)</li>
-<li><code>/5-flagreact show</code> — 현재 지연 시간 표시</li>
-<li><code>/5-flagreact list_flags</code> — 인식되는 국기 목록 표시</li>
+<li><code>/5-flagreact set_up action:configure</code> — 자동 삭제 지연 시간 설정(5~300초)</li>
+<li><code>/5-flagreact set_up action:view</code> — 현재 지연 시간 표시</li>
+<li><code>/5-flagreact supported_flags action:view</code> — 인식되는 국기 목록 표시</li>
 </ul>
-<p class="detail-note">설정 <code>set_delay</code>: 다음 권한이 필요한 서버 명령 <em>서버 관리</em> 또는 관리자 권한.</p>
+<p class="detail-note">설정 <code>/5-flagreact set_up action:configure</code>: 다음 권한이 필요한 서버 명령 <em>서버 관리</em> 또는 관리자 권한.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 사용자 구독</h3>

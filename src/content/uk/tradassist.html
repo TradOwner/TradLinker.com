@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Багатомовні дописи з кнопкою «Перекласти»</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — створює допис (текст + до 5 вкладень) із кнопкою <em>Перекласти</em></li>
-<li><code>/2-multilang_post_edit</code> — редагує наявний допис бота (текст + необов’язкова заміна вкладень)</li>
-<li>Можна використовувати на серверах, у DM і приватних каналах</li>
+<li><code>/2-multilang_post action:create</code> — створює допис (текст + до 5 вкладень) із кнопкою <em>Перекласти</em></li>
+<li><code>/2-multilang_post action:edit</code> — редагує наявний допис бота (текст + необов’язкова заміна вкладень)</li>
+<li>Команда лише для сервера (без DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Переклад через реакції прапорцями</h3>
 <ul class="feature-list compact">
 <li>Функція лише для сервера: учасники реагують розпізнаним прапорцем і отримують тимчасовий переклад</li>
-<li><code>/5-flagreact set_delay</code> — задає затримку автоматичного видалення (від 5 до 300 с)</li>
-<li><code>/5-flagreact show</code> — показує поточну затримку</li>
-<li><code>/5-flagreact list_flags</code> — показує список розпізнаваних прапорців</li>
+<li><code>/5-flagreact set_up action:configure</code> — задає затримку автоматичного видалення (від 5 до 300 с)</li>
+<li><code>/5-flagreact set_up action:view</code> — показує поточну затримку</li>
+<li><code>/5-flagreact supported_flags action:view</code> — показує список розпізнаваних прапорців</li>
 </ul>
-<p class="detail-note">Налаштування <code>set_delay</code>: серверна команда, що потребує <em>Керування сервером</em> або прав адміністратора.</p>
+<p class="detail-note">Налаштування <code>/5-flagreact set_up action:configure</code>: серверна команда, що потребує <em>Керування сервером</em> або прав адміністратора.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Підписка користувача</h3>

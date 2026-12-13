@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Többnyelvű bejegyzések Fordítás gombbal</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — létrehoz egy bejegyzést (szöveg + legfeljebb 5 melléklet) egy <em>Fordítás</em> gombbal</li>
-<li><code>/2-multilang_post_edit</code> — szerkeszt egy meglévő botbejegyzést (szöveg + opcionális mellékletcsere)</li>
-<li>Használható szervereken, DM-ben és privát csatornákon</li>
+<li><code>/2-multilang_post action:create</code> — létrehoz egy bejegyzést (szöveg + legfeljebb 5 melléklet) egy <em>Fordítás</em> gombbal</li>
+<li><code>/2-multilang_post action:edit</code> — szerkeszt egy meglévő botbejegyzést (szöveg + opcionális mellékletcsere)</li>
+<li>Csak szerveren használható parancs (DM-ben nem)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Fordítás zászlóreakciókkal</h3>
 <ul class="feature-list compact">
 <li>Csak szerveren használható funkció: a tagok egy felismert zászlóval reagálnak, hogy ideiglenes fordítást kapjanak</li>
-<li><code>/5-flagreact set_delay</code> — beállítja az automatikus törlés késleltetését (5–300 mp)</li>
-<li><code>/5-flagreact show</code> — megjeleníti az aktuális késleltetést</li>
-<li><code>/5-flagreact list_flags</code> — felsorolja a felismert zászlókat</li>
+<li><code>/5-flagreact set_up action:configure</code> — beállítja az automatikus törlés késleltetését (5–300 mp)</li>
+<li><code>/5-flagreact set_up action:view</code> — megjeleníti az aktuális késleltetést</li>
+<li><code>/5-flagreact supported_flags action:view</code> — felsorolja a felismert zászlókat</li>
 </ul>
-<p class="detail-note">Beállítás <code>set_delay</code>: szerverparancs, amelyhez <em>Szerver kezelése</em> vagy adminisztrátori jogosultság szükséges.</p>
+<p class="detail-note">Beállítás <code>/5-flagreact set_up action:configure</code>: szerverparancs, amelyhez <em>Szerver kezelése</em> vagy adminisztrátori jogosultság szükséges.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Felhasználói előfizetés</h3>

@@ -80,17 +80,22 @@ document.addEventListener('DOMContentLoaded', () => {
     else root.style.removeProperty('scroll-behavior');
   }
 
-  function setMenuOpen(open) {
+  function setMenuOpen(open, {restoreFocus = true} = {}) {
     if (!menuBtn || !nav) return;
     const expanded = Boolean(open && mobileMenu.matches);
+    const returnFocus = !expanded && restoreFocus && mobileMenu.matches
+      && nav.classList.contains('open') && nav.contains(document.activeElement);
     menuBtn.setAttribute('aria-expanded', String(expanded));
     nav.classList.toggle('open', expanded);
     if (expanded) {
       lockMenuBackground();
       updateMenuRoom();
+      nav.scrollTop = 0;
+      nav.querySelector('a[href]')?.focus({preventScroll: true});
     } else {
       unlockMenuBackground();
       nav.style.removeProperty('--mobile-nav-room');
+      if (returnFocus) menuBtn.focus({preventScroll: true});
     }
   }
   const languageLinks = [...document.querySelectorAll('.lang-option[href]')];
@@ -127,6 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', event => {
       if (nav.classList.contains('open') && !nav.contains(event.target) && !menuBtn.contains(event.target)) closeMenu();
     });
+    const closeMenuOnFocusOut = event => {
+      if (nav.classList.contains('open') && !nav.contains(event.relatedTarget) && !menuBtn.contains(event.relatedTarget)) {
+        // Let Tab continue into the page after releasing its scroll lock.
+        setMenuOpen(false, {restoreFocus: false});
+      }
+    };
+    nav.addEventListener('focusout', closeMenuOnFocusOut);
+    menuBtn.addEventListener('focusout', closeMenuOnFocusOut);
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && nav.classList.contains('open')) {
         closeMenu();

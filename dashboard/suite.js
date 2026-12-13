@@ -38,7 +38,8 @@
   }
   function forget(key) {drafts.delete(key);storage.removeItem(key);storage.setItem(registryKey(),JSON.stringify([...drafts.keys()]));}
   function forgetWhere(prefix) {for(const key of [...drafts.keys()])if(key.startsWith(prefix))forget(key);}
-  function clearDrafts() {for(const key of [...drafts.keys()])storage.removeItem(key);drafts.clear();storage.removeItem(registryKey());identity=null;snapshots.clear();pending.clear();jobs.clear();confirmedPresence.clear();editor=null;++generation;++platinumVersion;}
+  function invalidateRequests({preserveSnapshots=false}={}) {if(!preserveSnapshots)snapshots.clear();pending.clear();jobs.clear();confirmedPresence.clear();editor=null;platinumBilling=null;++generation;++platinumVersion;for(const bot of bots)$(bot+"-panel").inert=false;}
+  function clearDrafts() {for(const key of [...drafts.keys()])storage.removeItem(key);drafts.clear();storage.removeItem(registryKey());identity=null;invalidateRequests();}
   function markEditor(event) {
     if(event?.target?.type==="search")return;
     if(!editor)return;
@@ -437,6 +438,6 @@
   window.addEventListener("tradlinker:guild-loaded",initialize);
   window.addEventListener("tradlinker:languagechange",()=>{if(enabled())activate(active||"tradlinker",{updateUrl:false});});
   $("modal").addEventListener("close",()=>editor=null);
-  window.TradLinkerSuite={hasUnsavedChanges:()=>drafts.size>0,draftFingerprint:()=>JSON.stringify([...drafts]),clearDrafts,activate,loadPanel,get activeBot(){return active;}};
+  window.TradLinkerSuite={hasUnsavedChanges:()=>drafts.size>0,draftFingerprint:()=>JSON.stringify([...drafts]),clearDrafts,invalidateRequests,activate,loadPanel,get activeBot(){return active;}};
   initialize();
 })();

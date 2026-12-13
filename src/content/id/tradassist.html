@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Kiriman multibahasa dengan tombol Terjemahkan</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — membuat kiriman (teks + hingga 5 lampiran) dengan tombol <em>Translate</em></li>
-<li><code>/2-multilang_post_edit</code> — mengedit kiriman bot yang sudah ada (teks + penggantian lampiran opsional)</li>
-<li>Dapat digunakan di server, DM, dan kanal pribadi</li>
+<li><code>/2-multilang_post action:create</code> — membuat kiriman (teks + hingga 5 lampiran) dengan tombol <em>Translate</em></li>
+<li><code>/2-multilang_post action:edit</code> — mengedit kiriman bot yang sudah ada (teks + penggantian lampiran opsional)</li>
+<li>Perintah khusus server (tanpa DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Terjemahan melalui reaksi bendera</h3>
 <ul class="feature-list compact">
 <li>Fitur khusus server: anggota bereaksi dengan bendera yang dikenali untuk mendapatkan terjemahan sementara</li>
-<li><code>/5-flagreact set_delay</code> — mengatur jeda hapus otomatis (5 hingga 300 dtk)</li>
-<li><code>/5-flagreact show</code> — menampilkan jeda saat ini</li>
-<li><code>/5-flagreact list_flags</code> — menampilkan daftar bendera yang dikenali</li>
+<li><code>/5-flagreact set_up action:configure</code> — mengatur jeda hapus otomatis (5 hingga 300 dtk)</li>
+<li><code>/5-flagreact set_up action:view</code> — menampilkan jeda saat ini</li>
+<li><code>/5-flagreact supported_flags action:view</code> — menampilkan daftar bendera yang dikenali</li>
 </ul>
-<p class="detail-note">Pengaturan <code>set_delay</code>: perintah server yang memerlukan <em>Kelola Server</em> atau izin administrator.</p>
+<p class="detail-note">Pengaturan <code>/5-flagreact set_up action:configure</code>: perintah server yang memerlukan <em>Kelola Server</em> atau izin administrator.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Langganan pengguna</h3>

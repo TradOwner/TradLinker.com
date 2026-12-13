@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Publications multilingues avec bouton Translate</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — crée un post (texte + jusqu’à 5 pièces jointes) avec bouton <em>Translate</em></li>
-<li><code>/2-multilang_post_edit</code> — édite un post existant du bot (texte + remplacement de pièces jointes optionnel)</li>
-<li>Usage possible sur serveur, DM et salons privés</li>
+<li><code>/2-multilang_post action:create</code> — crée un post (texte + jusqu’à 5 pièces jointes) avec bouton <em>Translate</em></li>
+<li><code>/2-multilang_post action:edit</code> — édite un post existant du bot (texte + remplacement de pièces jointes optionnel)</li>
+<li>Commande serveur uniquement (pas DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Traduction par réactions drapeau</h3>
 <ul class="feature-list compact">
 <li>Fonction serveur uniquement : les membres réagissent avec un drapeau reconnu pour obtenir une traduction temporaire</li>
-<li><code>/5-flagreact set_delay</code> — règle l’auto-suppression (5 à 300 s)</li>
-<li><code>/5-flagreact show</code> — affiche le délai actuel</li>
-<li><code>/5-flagreact list_flags</code> — liste les drapeaux reconnus</li>
+<li><code>/5-flagreact set_up action:configure</code> — règle l’auto-suppression (5 à 300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — affiche le délai actuel</li>
+<li><code>/5-flagreact supported_flags action:view</code> — liste les drapeaux reconnus</li>
 </ul>
-<p class="detail-note">Réglage <code>set_delay</code> : commande serveur avec permissions de gestion du serveur / admin.</p>
+<p class="detail-note">Réglage <code>/5-flagreact set_up action:configure</code> : commande serveur avec permissions de gestion du serveur / admin.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Abonnement utilisateur</h3>

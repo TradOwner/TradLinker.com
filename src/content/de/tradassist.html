@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Mehrsprachige Beiträge mit Translate-Schaltfläche</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — erstellt einen Beitrag (Text + bis zu 5 Anhänge) mit einer <em>Translate</em>-Schaltfläche</li>
-<li><code>/2-multilang_post_edit</code> — bearbeitet einen bestehenden Bot-Beitrag (Text + optionaler Austausch von Anhängen)</li>
-<li>Kann auf Servern, in DMs und privaten Kanälen verwendet werden</li>
+<li><code>/2-multilang_post action:create</code> — erstellt einen Beitrag (Text + bis zu 5 Anhänge) mit einer <em>Translate</em>-Schaltfläche</li>
+<li><code>/2-multilang_post action:edit</code> — bearbeitet einen bestehenden Bot-Beitrag (Text + optionaler Austausch von Anhängen)</li>
+<li>Nur-Server-Befehl (keine DMs)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Übersetzung über Flaggenreaktionen</h3>
 <ul class="feature-list compact">
 <li>Nur-Server-Funktion: Mitglieder reagieren mit einer erkannten Flagge, um eine temporäre Übersetzung zu erhalten</li>
-<li><code>/5-flagreact set_delay</code> — legt die Verzögerung für automatisches Löschen fest (5 bis 300 s)</li>
-<li><code>/5-flagreact show</code> — zeigt die aktuelle Verzögerung</li>
-<li><code>/5-flagreact list_flags</code> — listet erkannte Flaggen auf</li>
+<li><code>/5-flagreact set_up action:configure</code> — legt die Verzögerung für automatisches Löschen fest (5 bis 300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — zeigt die aktuelle Verzögerung</li>
+<li><code>/5-flagreact supported_flags action:view</code> — listet erkannte Flaggen auf</li>
 </ul>
-<p class="detail-note">Einstellung <code>set_delay</code>: Server-Befehl, der <em>Server verwalten</em> oder Administratorberechtigungen erfordert.</p>
+<p class="detail-note">Einstellung <code>/5-flagreact set_up action:configure</code>: Server-Befehl, der <em>Server verwalten</em> oder Administratorberechtigungen erfordert.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Nutzerabonnement</h3>

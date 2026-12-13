@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Многоязычные публикации с кнопкой «Перевести»</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — создаёт публикацию (текст + до 5 вложений) с кнопкой <em>Перевести</em></li>
-<li><code>/2-multilang_post_edit</code> — редактирует существующую публикацию бота (текст + необязательная замена вложений)</li>
-<li>Можно использовать на серверах, в ЛС и приватных каналах</li>
+<li><code>/2-multilang_post action:create</code> — создаёт публикацию (текст + до 5 вложений) с кнопкой <em>Перевести</em></li>
+<li><code>/2-multilang_post action:edit</code> — редактирует существующую публикацию бота (текст + необязательная замена вложений)</li>
+<li>Только для серверов (не работает в ЛС)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Перевод через реакции флагами</h3>
 <ul class="feature-list compact">
 <li>Функция только для серверов: участники реагируют распознаваемым флагом и получают временный перевод</li>
-<li><code>/5-flagreact set_delay</code> — задаёт задержку автоудаления (от 5 до 300 с)</li>
-<li><code>/5-flagreact show</code> — показывает текущую задержку</li>
-<li><code>/5-flagreact list_flags</code> — показывает список распознаваемых флагов</li>
+<li><code>/5-flagreact set_up action:configure</code> — задаёт задержку автоудаления (от 5 до 300 с)</li>
+<li><code>/5-flagreact set_up action:view</code> — показывает текущую задержку</li>
+<li><code>/5-flagreact supported_flags action:view</code> — показывает список распознаваемых флагов</li>
 </ul>
-<p class="detail-note">Настройка <code>set_delay</code>: серверная команда, требующая <em>Управление сервером</em> или прав администратора.</p>
+<p class="detail-note">Настройка <code>/5-flagreact set_up action:configure</code>: серверная команда, требующая <em>Управление сервером</em> или прав администратора.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Пользовательская подписка</h3>

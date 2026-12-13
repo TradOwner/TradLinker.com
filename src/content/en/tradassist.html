@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Multilingual posts with Translate button</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — creates a post (text + up to 5 attachments) with a <em>Translate</em> button</li>
-<li><code>/2-multilang_post_edit</code> — edits an existing bot post (text + optional attachment replacement)</li>
-<li>Can be used on servers, in DMs, and in private channels</li>
+<li><code>/2-multilang_post action:create</code> — creates a post (text + up to 5 attachments) with a <em>Translate</em> button</li>
+<li><code>/2-multilang_post action:edit</code> — edits an existing bot post (text + optional attachment replacement)</li>
+<li>Server-only command (no DMs)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Translation via flag reactions</h3>
 <ul class="feature-list compact">
 <li>Server-only feature: members react with a recognized flag to get a temporary translation</li>
-<li><code>/5-flagreact set_delay</code> — sets the auto-delete delay (5 to 300 s)</li>
-<li><code>/5-flagreact show</code> — shows the current delay</li>
-<li><code>/5-flagreact list_flags</code> — lists recognized flags</li>
+<li><code>/5-flagreact set_up action:configure</code> — sets the auto-delete delay (5 to 300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — shows the current delay</li>
+<li><code>/5-flagreact supported_flags action:view</code> — lists recognized flags</li>
 </ul>
-<p class="detail-note">Setting <code>set_delay</code>: server command requiring <em>Manage Server</em> or administrator permissions.</p>
+<p class="detail-note">Setting <code>/5-flagreact set_up action:configure</code>: server command requiring <em>Manage Server</em> or administrator permissions.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 User subscription</h3>

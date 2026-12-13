@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Çevir düğmeli çok dilli gönderiler</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — metin, en fazla 5 ek ve bir <em>Çevir</em> düğmesi içeren gönderi oluşturur</li>
-<li><code>/2-multilang_post_edit</code> — mevcut bir bot gönderisini düzenler (metin + isteğe bağlı ek değiştirme)</li>
-<li>Sunucularda, DM'lerde ve özel kanallarda kullanılabilir</li>
+<li><code>/2-multilang_post action:create</code> — metin, en fazla 5 ek ve bir <em>Çevir</em> düğmesi içeren gönderi oluşturur</li>
+<li><code>/2-multilang_post action:edit</code> — mevcut bir bot gönderisini düzenler (metin + isteğe bağlı ek değiştirme)</li>
+<li>Yalnızca sunucu komutu (DM yok)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Bayrak tepkileriyle çeviri</h3>
 <ul class="feature-list compact">
 <li>Yalnızca sunucu özelliği: üyeler geçici çeviri almak için tanınan bir bayrakla tepki verir</li>
-<li><code>/5-flagreact set_delay</code> — otomatik silme gecikmesini ayarlar (5–300 sn)</li>
-<li><code>/5-flagreact show</code> — mevcut gecikmeyi gösterir</li>
-<li><code>/5-flagreact list_flags</code> — tanınan bayrakları listeler</li>
+<li><code>/5-flagreact set_up action:configure</code> — otomatik silme gecikmesini ayarlar (5–300 sn)</li>
+<li><code>/5-flagreact set_up action:view</code> — mevcut gecikmeyi gösterir</li>
+<li><code>/5-flagreact supported_flags action:view</code> — tanınan bayrakları listeler</li>
 </ul>
-<p class="detail-note"><code>set_delay</code> ayarı, <em>Sunucuyu Yönet</em> izni veya yönetici yetkisi gerektiren bir sunucu komutudur.</p>
+<p class="detail-note"><code>/5-flagreact set_up action:configure</code> ayarı, <em>Sunucuyu Yönet</em> izni veya yönetici yetkisi gerektiren bir sunucu komutudur.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Kullanıcı aboneliği</h3>

@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Bài đăng đa ngôn ngữ với nút Dịch</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — tạo bài đăng (văn bản + tối đa 5 tệp đính kèm) với một nút <em>Dịch</em></li>
-<li><code>/2-multilang_post_edit</code> — chỉnh sửa bài đăng bot hiện có (văn bản + tùy chọn thay tệp đính kèm)</li>
-<li>Có thể dùng trên máy chủ, trong DM và kênh riêng tư</li>
+<li><code>/2-multilang_post action:create</code> — tạo bài đăng (văn bản + tối đa 5 tệp đính kèm) với một nút <em>Dịch</em></li>
+<li><code>/2-multilang_post action:edit</code> — chỉnh sửa bài đăng bot hiện có (văn bản + tùy chọn thay tệp đính kèm)</li>
+<li>Lệnh chỉ dành cho máy chủ (không DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Dịch qua phản ứng bằng cờ</h3>
 <ul class="feature-list compact">
 <li>Tính năng chỉ trên máy chủ: thành viên phản ứng bằng cờ được nhận diện để nhận bản dịch tạm thời</li>
-<li><code>/5-flagreact set_delay</code> — đặt độ trễ tự động xóa (5 đến 300 giây)</li>
-<li><code>/5-flagreact show</code> — hiển thị độ trễ hiện tại</li>
-<li><code>/5-flagreact list_flags</code> — liệt kê các cờ được nhận diện</li>
+<li><code>/5-flagreact set_up action:configure</code> — đặt độ trễ tự động xóa (5 đến 300 giây)</li>
+<li><code>/5-flagreact set_up action:view</code> — hiển thị độ trễ hiện tại</li>
+<li><code>/5-flagreact supported_flags action:view</code> — liệt kê các cờ được nhận diện</li>
 </ul>
-<p class="detail-note">Cài đặt <code>set_delay</code>: lệnh máy chủ yêu cầu <em>Quản lý máy chủ</em> hoặc quyền quản trị viên.</p>
+<p class="detail-note">Cài đặt <code>/5-flagreact set_up action:configure</code>: lệnh máy chủ yêu cầu <em>Quản lý máy chủ</em> hoặc quyền quản trị viên.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Gói đăng ký người dùng</h3>

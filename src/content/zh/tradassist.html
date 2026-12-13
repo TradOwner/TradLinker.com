@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 带 Translate 按钮的多语言发布</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — 创建一个包含文本 + 最多 5 个附件并带有 <em>Translate</em> 按钮的帖子</li>
-<li><code>/2-multilang_post_edit</code> — 编辑现有机器人帖子（文本 + 可选附件替换）</li>
-<li>可用于服务器、DM 和私密频道</li>
+<li><code>/2-multilang_post action:create</code> — 创建一个包含文本 + 最多 5 个附件并带有 <em>Translate</em> 按钮的帖子</li>
+<li><code>/2-multilang_post action:edit</code> — 编辑现有机器人帖子（文本 + 可选附件替换）</li>
+<li>仅限服务器命令（不支持 DM）</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 通过旗帜反应翻译</h3>
 <ul class="feature-list compact">
 <li>仅限服务器：成员使用受支持旗帜反应即可获得临时翻译</li>
-<li><code>/5-flagreact set_delay</code> — 设置自动删除延迟（5 到 300 秒）</li>
-<li><code>/5-flagreact show</code> — 显示当前延迟</li>
-<li><code>/5-flagreact list_flags</code> — 列出支持的旗帜</li>
+<li><code>/5-flagreact set_up action:configure</code> — 设置自动删除延迟（5 到 300 秒）</li>
+<li><code>/5-flagreact set_up action:view</code> — 显示当前延迟</li>
+<li><code>/5-flagreact supported_flags action:view</code> — 列出支持的旗帜</li>
 </ul>
-<p class="detail-note">设置 <code>set_delay</code>：服务器命令，需要 <em>管理服务器</em> 或管理员权限。</p>
+<p class="detail-note">设置 <code>/5-flagreact set_up action:configure</code>：服务器命令，需要 <em>管理服务器</em> 或管理员权限。</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 用户订阅</h3>

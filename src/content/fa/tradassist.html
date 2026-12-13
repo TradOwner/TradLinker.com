@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 پست‌های چندزبانه با دکمه Translate</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — یک پست (متن + حداکثر ۵ پیوست) با یک دکمه <em>Translate</em></li>
-<li><code>/2-multilang_post_edit</code> — پست موجود ربات را ویرایش می‌کند (متن + جایگزینی اختیاری پیوست)</li>
-<li>در سرورها، پیام خصوصی و کانال‌های خصوصی قابل استفاده است</li>
+<li><code>/2-multilang_post action:create</code> — یک پست (متن + حداکثر ۵ پیوست) با یک دکمه <em>Translate</em></li>
+<li><code>/2-multilang_post action:edit</code> — پست موجود ربات را ویرایش می‌کند (متن + جایگزینی اختیاری پیوست)</li>
+<li>فقط برای سرور (بدون پیام خصوصی)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 ترجمه با واکنش پرچم</h3>
 <ul class="feature-list compact">
 <li>ویژگی مخصوص سرور: اعضا با پرچم شناخته‌شده واکنش می‌دهند تا ترجمه موقت دریافت کنند</li>
-<li><code>/5-flagreact set_delay</code> — تأخیر حذف خودکار را تنظیم می‌کند (۵ تا ۳۰۰ ثانیه)</li>
-<li><code>/5-flagreact show</code> — تأخیر فعلی را نشان می‌دهد</li>
-<li><code>/5-flagreact list_flags</code> — پرچم‌های شناخته‌شده را فهرست می‌کند</li>
+<li><code>/5-flagreact set_up action:configure</code> — تأخیر حذف خودکار را تنظیم می‌کند (۵ تا ۳۰۰ ثانیه)</li>
+<li><code>/5-flagreact set_up action:view</code> — تأخیر فعلی را نشان می‌دهد</li>
+<li><code>/5-flagreact supported_flags action:view</code> — پرچم‌های شناخته‌شده را فهرست می‌کند</li>
 </ul>
-<p class="detail-note">تنظیم <code>set_delay</code>: فرمان سرور که به <em>مدیریت سرور</em> یا مجوز مدیر نیاز دارد.</p>
+<p class="detail-note">تنظیم <code>/5-flagreact set_up action:configure</code>: فرمان سرور که به <em>مدیریت سرور</em> یا مجوز مدیر نیاز دارد.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 اشتراک کاربر</h3>

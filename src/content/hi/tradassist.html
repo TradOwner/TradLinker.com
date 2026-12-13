@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 अनुवाद बटन वाली बहुभाषी पोस्ट</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — एक पोस्ट बनाता है (टेक्स्ट + अधिकतम 5 अटैचमेंट), जिसमें <em>Translate</em> बटन होता है</li>
-<li><code>/2-multilang_post_edit</code> — मौजूदा बॉट पोस्ट संपादित करता है (टेक्स्ट + वैकल्पिक अटैचमेंट बदलना)</li>
-<li>सर्वर, DM और निजी चैनलों में इस्तेमाल किया जा सकता है</li>
+<li><code>/2-multilang_post action:create</code> — एक पोस्ट बनाता है (टेक्स्ट + अधिकतम 5 अटैचमेंट), जिसमें <em>Translate</em> बटन होता है</li>
+<li><code>/2-multilang_post action:edit</code> — मौजूदा बॉट पोस्ट संपादित करता है (टेक्स्ट + वैकल्पिक अटैचमेंट बदलना)</li>
+<li>केवल सर्वर कमांड (DM नहीं)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 झंडा प्रतिक्रियाओं के जरिए अनुवाद</h3>
 <ul class="feature-list compact">
 <li>केवल सर्वर सुविधा: सदस्य पहचाने गए झंडे से प्रतिक्रिया देकर अस्थायी अनुवाद प्राप्त करते हैं</li>
-<li><code>/5-flagreact set_delay</code> — स्वचालित हटाने का विलंब सेट करता है (5 से 300 सेकंड)</li>
-<li><code>/5-flagreact show</code> — वर्तमान विलंब दिखाता है</li>
-<li><code>/5-flagreact list_flags</code> — पहचाने गए झंडों की सूची दिखाता है</li>
+<li><code>/5-flagreact set_up action:configure</code> — स्वचालित हटाने का विलंब सेट करता है (5 से 300 सेकंड)</li>
+<li><code>/5-flagreact set_up action:view</code> — वर्तमान विलंब दिखाता है</li>
+<li><code>/5-flagreact supported_flags action:view</code> — पहचाने गए झंडों की सूची दिखाता है</li>
 </ul>
-<p class="detail-note">सेटिंग <code>set_delay</code>: सर्वर कमांड जिसके लिए <em>सर्वर प्रबंधित करें</em> या व्यवस्थापक अनुमति चाहिए।</p>
+<p class="detail-note">सेटिंग <code>/5-flagreact set_up action:configure</code>: सर्वर कमांड जिसके लिए <em>सर्वर प्रबंधित करें</em> या व्यवस्थापक अनुमति चाहिए।</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 उपयोगकर्ता सदस्यता</h3>

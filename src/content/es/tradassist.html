@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Publicaciones multilingües con botón Translate</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — crea una publicación (texto + hasta 5 archivos adjuntos) con un botón <em>Translate</em></li>
-<li><code>/2-multilang_post_edit</code> — edita una publicación existente del bot (texto + sustitución opcional de adjuntos)</li>
-<li>Puede usarse en servidores, DM y canales privados</li>
+<li><code>/2-multilang_post action:create</code> — crea una publicación (texto + hasta 5 archivos adjuntos) con un botón <em>Translate</em></li>
+<li><code>/2-multilang_post action:edit</code> — edita una publicación existente del bot (texto + sustitución opcional de adjuntos)</li>
+<li>Comando solo para servidores (sin DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Traducción mediante reacciones con banderas</h3>
 <ul class="feature-list compact">
 <li>Función solo para servidores: los miembros reaccionan con una bandera reconocida para obtener una traducción temporal</li>
-<li><code>/5-flagreact set_delay</code> — establece el retraso de eliminación automática (de 5 a 300 s)</li>
-<li><code>/5-flagreact show</code> — muestra el retraso actual</li>
-<li><code>/5-flagreact list_flags</code> — enumera las banderas reconocidas</li>
+<li><code>/5-flagreact set_up action:configure</code> — establece el retraso de eliminación automática (de 5 a 300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — muestra el retraso actual</li>
+<li><code>/5-flagreact supported_flags action:view</code> — enumera las banderas reconocidas</li>
 </ul>
-<p class="detail-note">Configuración <code>set_delay</code>: comando de servidor que requiere <em>Manage Servidor</em> o permisos de administrador.</p>
+<p class="detail-note">Configuración <code>/5-flagreact set_up action:configure</code>: comando de servidor que requiere <em>Manage Servidor</em> o permisos de administrador.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Suscripción de usuario</h3>

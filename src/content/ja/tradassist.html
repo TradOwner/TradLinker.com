@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Translateボタン付き多言語投稿</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — <em>Translate</em> ボタン付きの投稿（テキスト + 最大5個の添付）を作成</li>
-<li><code>/2-multilang_post_edit</code> — 既存のボット投稿を編集（テキスト + 必要に応じて添付を置換）</li>
-<li>サーバー、DM、プライベートチャンネルで利用可能</li>
+<li><code>/2-multilang_post action:create</code> — <em>Translate</em> ボタン付きの投稿（テキスト + 最大5個の添付）を作成</li>
+<li><code>/2-multilang_post action:edit</code> — 既存のボット投稿を編集（テキスト + 必要に応じて添付を置換）</li>
+<li>サーバー専用コマンド（DM不可）</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 国旗リアクションによる翻訳</h3>
 <ul class="feature-list compact">
 <li>サーバー専用機能：認識済みの国旗でリアクションすると一時翻訳を取得</li>
-<li><code>/5-flagreact set_delay</code> — 自動削除までの時間を設定（5〜300秒）</li>
-<li><code>/5-flagreact show</code> — 現在の遅延時間を表示</li>
-<li><code>/5-flagreact list_flags</code> — 認識される国旗を一覧表示</li>
+<li><code>/5-flagreact set_up action:configure</code> — 自動削除までの時間を設定（5〜300秒）</li>
+<li><code>/5-flagreact set_up action:view</code> — 現在の遅延時間を表示</li>
+<li><code>/5-flagreact supported_flags action:view</code> — 認識される国旗を一覧表示</li>
 </ul>
-<p class="detail-note">設定 <code>set_delay</code>：サーバーコマンドで、 <em>サーバーの管理</em> または管理者権限が必要です。</p>
+<p class="detail-note">設定 <code>/5-flagreact set_up action:configure</code>：サーバーコマンドで、 <em>サーバーの管理</em> または管理者権限が必要です。</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 ユーザーサブスクリプション</h3>

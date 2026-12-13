@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Vícejazyčné příspěvky s tlačítkem Přeložit</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — vytvoří příspěvek (text + až 5 příloh) s tlačítkem <em>Přeložit</em></li>
-<li><code>/2-multilang_post_edit</code> — upraví existující příspěvek bota (text + volitelná výměna příloh)</li>
-<li>Lze použít na serverech, v DM i v soukromých kanálech</li>
+<li><code>/2-multilang_post action:create</code> — vytvoří příspěvek (text + až 5 příloh) s tlačítkem <em>Přeložit</em></li>
+<li><code>/2-multilang_post action:edit</code> — upraví existující příspěvek bota (text + volitelná výměna příloh)</li>
+<li>Příkaz pouze pro server (bez DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Překlad pomocí reakcí vlajkou</h3>
 <ul class="feature-list compact">
 <li>Funkce pouze pro server: členové reagují rozpoznanou vlajkou a získají dočasný překlad</li>
-<li><code>/5-flagreact set_delay</code> — nastaví prodlevu automatického smazání (5 až 300 s)</li>
-<li><code>/5-flagreact show</code> — zobrazí aktuální prodlevu</li>
-<li><code>/5-flagreact list_flags</code> — vypíše rozpoznané vlajky</li>
+<li><code>/5-flagreact set_up action:configure</code> — nastaví prodlevu automatického smazání (5 až 300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — zobrazí aktuální prodlevu</li>
+<li><code>/5-flagreact supported_flags action:view</code> — vypíše rozpoznané vlajky</li>
 </ul>
-<p class="detail-note">Nastavení <code>set_delay</code>: serverový příkaz vyžadující oprávnění <em>Správa serveru</em> nebo oprávnění administrátora.</p>
+<p class="detail-note">Nastavení <code>/5-flagreact set_up action:configure</code>: serverový příkaz vyžadující oprávnění <em>Správa serveru</em> nebo oprávnění administrátora.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Uživatelské předplatné</h3>

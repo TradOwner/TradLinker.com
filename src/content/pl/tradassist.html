@@ -80,9 +80,9 @@
 <article class="detail-card reveal">
 <h3>🧾 Wielojęzyczne posty z przyciskiem Tłumacz</h3>
 <ul class="feature-list compact">
-<li><code>/2-multilang_post_create</code> — tworzy post (tekst + do 5 załączników) z przyciskiem <em>Tłumacz</em></li>
-<li><code>/2-multilang_post_edit</code> — edytuje istniejący post bota (tekst + opcjonalna wymiana załączników)</li>
-<li>Może być używany na serwerach, w DM i kanałach prywatnych</li>
+<li><code>/2-multilang_post action:create</code> — tworzy post (tekst + do 5 załączników) z przyciskiem <em>Tłumacz</em></li>
+<li><code>/2-multilang_post action:edit</code> — edytuje istniejący post bota (tekst + opcjonalna wymiana załączników)</li>
+<li>Polecenie tylko na serwerach (bez DM)</li>
 </ul>
 </article>
 <article class="detail-card reveal">
@@ -106,11 +106,11 @@
 <h3>🚩 Tłumaczenie przez reakcje flagami</h3>
 <ul class="feature-list compact">
 <li>Funkcja tylko na serwerach: członkowie reagują rozpoznawaną flagą, aby otrzymać tymczasowe tłumaczenie</li>
-<li><code>/5-flagreact set_delay</code> — ustawia opóźnienie automatycznego usuwania (5–300 s)</li>
-<li><code>/5-flagreact show</code> — pokazuje bieżące opóźnienie</li>
-<li><code>/5-flagreact list_flags</code> — wyświetla rozpoznawane flagi</li>
+<li><code>/5-flagreact set_up action:configure</code> — ustawia opóźnienie automatycznego usuwania (5–300 s)</li>
+<li><code>/5-flagreact set_up action:view</code> — pokazuje bieżące opóźnienie</li>
+<li><code>/5-flagreact supported_flags action:view</code> — wyświetla rozpoznawane flagi</li>
 </ul>
-<p class="detail-note">Ustawienie <code>set_delay</code>: polecenie serwerowe wymagające <em>Zarządzanie serwerem</em> lub uprawnień administratora.</p>
+<p class="detail-note">Ustawienie <code>/5-flagreact set_up action:configure</code>: polecenie serwerowe wymagające <em>Zarządzanie serwerem</em> lub uprawnień administratora.</p>
 </article>
 <article class="detail-card reveal">
 <h3>💎 Subskrypcja użytkownika</h3>
