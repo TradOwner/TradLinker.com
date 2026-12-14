@@ -7,6 +7,13 @@
   const bots=["tradlinker","tradassist","tradcoord","personal"];
   const names={tradlinker:"TradLinker",tradassist:"TradAssist",tradcoord:"TradCoord",personal:"Platinium"};
   const applicationIds={tradlinker:"1323028790770798673",tradassist:"1419765128597078218",tradcoord:"1326539242590961746"};
+  // Used by the demo and older bot deployments; current TradCoord supplies the
+  // same suggestions in its snapshot. Existing messages and drafts take priority.
+  const coordDefaultMessages={
+    welcome_message:"Welcome, {user}! Head over to {channel} to read and accept the server rules, which will unlock access to the rest of the server.",
+    rules_message:"Hello and welcome!\nBefore starting, please read the rules of this server carefully.\nAfter doing so, click the button below to signify your agreement.\nSee you soon!",
+    coordination_message:"Hello everyone!\nTo access the chat, please click on the flag corresponding to your language, or the language you understand and can write in.\nSee you soon in the chat!"
+  };
   const snapshots=new Map(),pending=new Map(),drafts=new Map(),jobs=new Map(),confirmedPresence=new Map();
   let active=null,identity=null,generation=0,platinumBilling=null,platinumVersion=0,editor=null;
   let demoPlatinum=storage.getItem("tradlinker.demo.platinum")==="1";
@@ -175,7 +182,7 @@
     for(const [feature,limit] of Object.entries(limits)) {
       if(personal&&!["translate_message","translate_and_send"].includes(feature))continue;
       if(typeof limit!=="number"&&limit!==null)continue;
-      const tr=make("tr");tr.append(make("td",t(featureKeys[feature]||feature)),make("td",String(usage[feature]||0)),make("td",limit===null?t("Illimité"):String(limit)));body.append(tr);
+      const tr=make("tr");tr.append(make("td",t(featureKeys[feature]||feature)),make("td",limit===null?"-":String(usage[feature]||0)),make("td",limit===null?t("Illimité"):String(limit)));body.append(tr);
     }
     table.append(body);section.append(table);
     if(!personal&&data.limits?.tutorial_button!==undefined){const limit=data.premium?null:data.limits.tutorial_button;section.append(make("p",t("Bouton de traduction : {limit}",{limit:limit===null?t("Illimité"):limit}),"suite-description"));}
@@ -246,7 +253,8 @@
   }
   function renderFlags(panel,data) {
     const section=card("Drapeaux personnalisés");section.append(make("p",t("Emplacements disponibles : {count}",{count:data.flag_slots??0}),"suite-description"));
-    const choices=new Set(),search=field(section,"Rechercher une langue","search",""),list=make("div",undefined,"suite-flag-list");
+    const choices=new Set(),search=make("input"),list=make("div",undefined,"suite-flag-list");
+    search.type="search";search.placeholder=t("Rechercher une langue");search.setAttribute("aria-label",t("Rechercher une langue"));section.append(search);
     for(const flag of data.custom_flags) {
       const label=window.TradLinkerI18n.languageName(flag.code,{[flag.code]:flag.name}),row=make("label",undefined,"pick-row"),check=make("input");check.type="checkbox";check.value=flag.code;check.disabled=!data.permissions?.flags;
       check.onchange=()=>{if(check.checked)choices.add(flag.code);else choices.delete(flag.code);};row.dataset.search=(label+" "+flag.code).toLocaleLowerCase();row.append(check,make("span",label),make("small",flag.installed?t("Installé"):""));list.append(row);
@@ -269,6 +277,7 @@
     },()=>{
       if(!$("modal-form").reportValidity())return false;
       const config=read();
+      if(actionName.startsWith("coordination.")&&!config.all&&!config.groups?.length)throw Error(t("Sélectionnez au moins un groupe."));
       if(actionName.startsWith("coordination.")||actionName==="roles.bulk.start") {
         const previous=drafts.get(key)?.config;
         config.request_id=previous?.request_id&&actionFingerprint(previous)===actionFingerprint(config)?previous.request_id:uid();config.confirmed=true;
@@ -280,7 +289,7 @@
   function welcomeForm(data) {
     editModal(data,"welcome.save","Configurer l’accueil","welcome",data.welcome||{},(body,value)=>{
       const send=choice(body,"Salon d’envoi",data.channels,value.send_channel_id),mention=choice(body,"Salon mentionné",data.channels,value.mentioned_channel_id,{optional:true});
-      const message=field(body,"Message","textarea",value.message||"",{maxLength:data.limits?.welcome_message||600,required:true});
+      const message=field(body,"Message","textarea",value.message??data.defaults?.welcome_message??coordDefaultMessages.welcome_message,{maxLength:data.limits?.welcome_message||600,required:true});
       return ()=>({send_channel_id:send.value,mentioned_channel_id:mention.value||null,message:message.value});
     });
   }
@@ -289,7 +298,7 @@
     editModal(data,existing?"rules.update":"rules.create","Configurer le règlement","rules",existing||{},(body,value)=>{
       const target=choice(body,"Salon d’envoi",data.channels,value.message_channel_id||value.channel_id),logs=choice(body,"Salon des journaux",data.channels,value.log_channel_id),language=choice(body,"Salon du choix de langue",data.channels,value.language_channel_id),role=choice(body,"Rôle à attribuer",data.roles,value.role_id,{disabledKey:"assignable"});
       if(existing)target.disabled=true;
-      const message=field(body,"Message","textarea",value.message||"",{maxLength:data.limits?.message||2000,required:true});
+      const message=field(body,"Message","textarea",value.message??data.defaults?.rules_message??coordDefaultMessages.rules_message,{maxLength:data.limits?.message||2000,required:true});
       return ()=>({...(existing?{key:existing.key}:{}),message_channel_id:target.value,log_channel_id:logs.value,language_channel_id:language.value,role_id:role.value,message:message.value});
     });
   }
@@ -299,8 +308,10 @@
       const target=choice(body,"Salon d’envoi",data.channels,value.channel_id);if(item)target.disabled=true;
       const allLabel=make("label",undefined,"suite-switch"),all=make("input");all.type="checkbox";all.checked=!!value.all;all.disabled=(data.groups||[]).some(group=>group.usable===false);allLabel.append(all,make("span",t("Tous les groupes")));body.append(allLabel);
       const groups=checkList(body,"Groupes sélectionnés",(data.groups||[]).map(group=>({id:group.name,name:group.name,usable:group.usable})),value.groups||[]);
-      const message=field(body,"Message","textarea",value.message||"",{maxLength:data.limits?.message||2000,required:true});
-      return ()=>{const chosen=groups();if(!all.checked&&!chosen.length)throw Error(t("Sélectionnez au moins un groupe."));return {...(item?{key:item.key}:{channel_id:target.value}),all:all.checked,groups:all.checked?[]:chosen,message:message.value};};
+      const message=field(body,"Message","textarea",value.message??data.defaults?.coordination_message??coordDefaultMessages.coordination_message,{maxLength:data.limits?.message||2000,required:true});
+      const namesLabel=make("label",undefined,"suite-switch"),showNames=make("input");showNames.type="checkbox";showNames.checked=value.show_language_names??item?.show_language_names??false;
+      namesLabel.append(showNames,make("span",t("Afficher le nom natif des langues sur les boutons")));body.append(namesLabel);
+      return ()=>({...(item?{key:item.key}:{channel_id:target.value}),all:all.checked,groups:all.checked?[]:groups(),message:message.value,show_language_names:showNames.checked});
     });
   }
   function roleForm(data,rule=null,bulk=false) {
@@ -387,8 +398,10 @@
     section.replaceChildren(make("h2",t("Platinium personnel")));
     if(billing.loading){section.append(make("p",t("Chargement de l’offre…"),"suite-description"));return;}
     if(billing.error){section.append(make("p",billing.error,"error"),button("Réessayer",loadPlatinum));return;}
-    section.append(make("p",t(app.state.demo?"L’achat et la gestion de Platinium sont désactivés dans la démonstration.":billing.platinum?"Platinium actif":"Offre gratuite"),"suite-description"));
+    section.append(make("p",t(billing.platinum?"Platinium actif":"Offre gratuite"),"suite-description"));
+    if(app.state.demo)section.append(make("p",t("L’achat et la gestion de Platinium sont désactivés dans la démonstration."),"suite-description"));
     const controls=actionsRow(section);
+    if(app.state.demo&&billing.platinum)controls.append(button("Gérer mon abonnement",()=>{},"secondary",true));
     if(!billing.subscriptions.length&&!billing.platinum)controls.append(button("Passer à Platinium",()=>beginPlatinum("checkout"),"primary",app.state.demo||billing.pending));
     for(const [index,subscription] of billing.subscriptions.entries()) {
       const row=make("div",undefined,"premium-subscription");if(billing.subscriptions.length>1)row.append(make("strong",t("Abonnement {number}",{number:index+1})));
@@ -416,7 +429,7 @@
     if(bot==="personal")return {user:{id:"demo",name:"Alex"},platinum:demoPlatinum,limits:{translate_message:5,translate_and_send:5},usage:{translate_message:2,translate_and_send:1},effective_limits:{translate_message:demoPlatinum?null:5,translate_and_send:demoPlatinum?null:5},usage_scope:"direct_messages",reset_utc:"2027-01-01T00:00:00Z"};
     const premium=id==="demo",common={bot,guild:app.state.data.guild,revision:"demo-"+bot,channels:app.state.data.channels.map(item=>({...item,usable:true,can_manage_permissions:true})),premium};
     if(bot==="tradassist"){const limits={translate_message:20,translate_and_send:10,translate_channel:5,multilang_post:5,translate_flag:20};return {...common,config:{flag_delay:60,excluded_channels:[]},permissions:{configure:true,flags:true},limits:{server:limits,tutorial_button:20},usage:{translate_message:8,translate_and_send:2,translate_channel:1,multilang_post:0,translate_flag:3},effective_limits:Object.fromEntries(Object.entries(limits).map(([key,value])=>[key,premium||demoPlatinum?null:value])),server_effective_limits:Object.fromEntries(Object.entries(limits).map(([key,value])=>[key,premium?null:value])),platinum_for_viewer:demoPlatinum,viewer_unlimited:premium||demoPlatinum,viewer_bypasses_server_usage:demoPlatinum&&!premium,usage_scope:"server",custom_flags:demoCustomFlagCodes.map((code,index)=>({code,name:window.TRADLINKER_LANGUAGES[code],installed:index<3})),flag_slots:42};}
-    return {...common,enabled:premium,access_open:false,limits:{welcome_message:600,message:2000,coordination_languages:25},permissions:{can_welcome:true,can_rules:true,can_coordination:true,can_roles:true},roles:[{id:"201",name:"Membres",assignable:true},{id:"202",name:"Communauté",assignable:true}],groups:app.state.groups,welcome:{send_channel_id:"101",mentioned_channel_id:"107",message:t("Bienvenue dans notre communauté !")},rules:null,coordination:[],role_rules:[]};
+    return {...common,enabled:premium,access_open:false,limits:{welcome_message:600,message:2000,coordination_languages:25},defaults:{...coordDefaultMessages},permissions:{can_welcome:true,can_rules:true,can_coordination:true,can_roles:true},roles:[{id:"201",name:"Membres",assignable:true},{id:"202",name:"Communauté",assignable:true}],groups:app.state.groups,welcome:{send_channel_id:"101",mentioned_channel_id:"107",message:coordDefaultMessages.welcome_message},rules:null,coordination:[],role_rules:[]};
   }
   function demoApply(bot,id,actionName,config) {
     const old=clone(snapshots.get(snapshotKey(bot,id))||demoSnapshot(bot,id));old.revision=uid();
